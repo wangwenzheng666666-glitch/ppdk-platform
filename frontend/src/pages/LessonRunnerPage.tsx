@@ -44,17 +44,45 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
     }
   }, [])
 
+  /**
+   * Items are cached as they arrive and the next one is prefetched, so a
+   * connection that drops mid-activity does not strand the child on a question
+   * they cannot advance past. This is part of the offline-resilience attribute.
+   */
+  const cache = useRef<Map<number, Item>>(new Map())
+
+  // a different activity must not reuse another lesson's cached questions
+  useEffect(() => {
+    cache.current.clear()
+  }, [lessonId])
+
   const load = useCallback(
     async (i: number) => {
       setError(null)
       setFeedback(null)
       setSelected(null)
       setRetryUsed(false)
+
+      const cached = cache.current.get(i)
+      if (cached) {
+        if (mounted.current) setItem(cached)
+      }
+
       try {
         const next = await client.getItem(lessonId, i)
+        cache.current.set(i, next)
         if (mounted.current) setItem(next)
+        // best-effort prefetch of the following question
+        if (i + 1 < next.item_count && !cache.current.has(i + 1)) {
+          client
+            .getItem(lessonId, i + 1)
+            .then((ahead) => cache.current.set(i + 1, ahead))
+            .catch(() => undefined)
+        }
       } catch {
-        if (mounted.current) setError('Cannot load this question.')
+        if (!cached && mounted.current) {
+          setError('This question is not available offline yet.')
+        }
       }
     },
     [client, lessonId],
