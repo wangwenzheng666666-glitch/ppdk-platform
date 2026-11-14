@@ -7,7 +7,9 @@ tiny.  Swapping in Postgres later only touches this module.
 
 from __future__ import annotations
 
+import hashlib
 import os
+import secrets
 import sqlite3
 from contextlib import contextmanager
 from typing import Iterator
@@ -18,10 +20,17 @@ _DEFAULT_DB = os.path.join(
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
-    user_id TEXT PRIMARY KEY,
-    name    TEXT NOT NULL,
-    role    TEXT NOT NULL CHECK (role IN ('child','teacher')),
-    avatar  TEXT
+    user_id       TEXT PRIMARY KEY,
+    name          TEXT NOT NULL,
+    role          TEXT NOT NULL CHECK (role IN ('child','teacher')),
+    avatar        TEXT,
+    password_hash TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    token      TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL,
+    created_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS progress (
@@ -41,6 +50,13 @@ CREATE TABLE IF NOT EXISTS rewards (
     updated_at TEXT NOT NULL
 );
 """
+
+# Demo credential. Documented in the README; a real deployment would provision
+# teacher accounts out of band instead of seeding one.
+DEMO_TEACHER_USERNAME = "teacher-1"
+DEMO_TEACHER_PASSWORD = "cikgu123"
+
+_PBKDF2_ROUNDS = 120_000
 
 
 def db_path() -> str:
@@ -63,20 +79,50 @@ def connect() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
+def hash_password(password: str) -> str:
+    """`salt$hash`, both hex. PBKDF2-HMAC-SHA256 from the standard library."""
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, _PBKDF2_ROUNDS)
+    return f"{salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored: str | None) -> bool:
+    if not stored or "$" not in stored:
+        return False
+    salt_hex, digest_hex = stored.split("$", 1)
+    try:
+        salt = bytes.fromhex(salt_hex)
+    except ValueError:
+        return False
+    candidate = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, _PBKDF2_ROUNDS)
+    return secrets.compare_digest(candidate.hex(), digest_hex)
+
+
 def init_db() -> None:
     with connect() as conn:
         conn.executescript(SCHEMA)
+        # databases created before password login existed need the column added
+        cols = {row["name"] for row in conn.execute("PRAGMA table_info(users)")}
+        if "password_hash" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN password_hash TEXT")
 
 
 def seed_demo_users() -> None:
     """Two children and one teacher so the prototype is usable immediately."""
+    teacher_hash = hash_password(DEMO_TEACHER_PASSWORD)
     rows = [
-        ("child-1", "Aiman", "child", "avatar-cat"),
-        ("child-2", "Mei Ling", "child", "avatar-rabbit"),
-        ("teacher-1", "Cikgu Nurul", "teacher", None),
+        ("child-1", "Aiman", "child", "avatar-cat", None),
+        ("child-2", "Mei Ling", "child", "avatar-rabbit", None),
+        (DEMO_TEACHER_USERNAME, "Cikgu Nurul", "teacher", None, teacher_hash),
     ]
     with connect() as conn:
         conn.executemany(
-            "INSERT OR IGNORE INTO users (user_id, name, role, avatar) VALUES (?,?,?,?)",
+            "INSERT OR IGNORE INTO users (user_id, name, role, avatar, password_hash) "
+            "VALUES (?,?,?,?,?)",
             rows,
+        )
+        # make sure an old seeded teacher row can still sign in
+        conn.execute(
+            "UPDATE users SET password_hash = ? WHERE user_id = ? AND password_hash IS NULL",
+            (teacher_hash, DEMO_TEACHER_USERNAME),
         )

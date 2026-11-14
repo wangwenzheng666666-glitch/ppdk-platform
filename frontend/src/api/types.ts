@@ -58,3 +58,14 @@ export interface PendingAttempt {
   answer: string
   queuedAt: number
 }
+
+/** What the backend returns from either sign-in path. */
+export interface SessionPayload {
+  token: string
+  user: {
+    user_id: string
+    name: string
+    role: 'child' | 'teacher'
+    avatar: string | null
+  }
+}

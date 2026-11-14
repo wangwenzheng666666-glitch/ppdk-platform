@@ -147,8 +147,31 @@ async function main() {
   console.log('sign out:', await clickByText(ws, 'Sign out'))
   await sleep(1200)
   console.log('teacher:', await clickByText(ws, 'Teacher sign in'))
-  await sleep(2000)
-  await shot(ws, '11-teacher-sees-synced-progress', true)
+  await sleep(900)
+  await shot(ws, '11-teacher-sign-in')
+
+  // the teacher path needs real credentials: fill the form like a human would
+  const filled = await evaluate(
+    ws,
+    `(() => {
+       const setVal = (el, v) => {
+         const setter = Object.getOwnPropertyDescriptor(
+           window.HTMLInputElement.prototype, 'value').set;
+         setter.call(el, v);
+         el.dispatchEvent(new Event('input', { bubbles: true }));
+       };
+       const inputs = document.querySelectorAll('input');
+       if (inputs.length < 2) return 'no-form';
+       setVal(inputs[0], ${JSON.stringify(process.env.TEACHER ?? 'teacher-1')});
+       setVal(inputs[1], ${JSON.stringify(process.env.PASSWORD ?? 'cikgu123')});
+       return 'filled';
+     })()`,
+  )
+  console.log('teacher form:', filled)
+  await sleep(500)
+  console.log('submit:', await clickByText(ws, 'Sign in'))
+  await sleep(2200)
+  await shot(ws, '12-teacher-sees-synced-progress', true)
 
   ws.close()
   console.log('done')

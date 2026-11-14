@@ -23,9 +23,9 @@ export default function App() {
 
   const online = useOnline(client)
 
-  // keep the client's identity in sync with the session
+  // keep the client's token in sync with the session
   useEffect(() => {
-    client.setUser(session?.userId ?? null)
+    client.setToken(session?.token ?? null)
     if (session?.role === 'teacher') setRoute({ name: 'teacher' })
     if (session?.role === 'child') setRoute({ name: 'home' })
   }, [client, session])

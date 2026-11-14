@@ -1,10 +1,11 @@
 /**
  * Thin API client.
  *
- * Two responsibilities beyond plain fetch:
- *  - attaches the signed-in user id, because the backend re-checks the role
- *  - turns a lost connection into a queued answer instead of a crash, which is
- *    the offline-resilience behaviour Assignment 2 asks for
+ * Three responsibilities beyond plain fetch:
+ *  - signs in and keeps the **server-issued token**; requests carry it, the
+ *    client never asserts who it is
+ *  - turns a lost connection into a queued answer instead of a crash
+ *  - replays that queue when the connection returns
  */
 
 import { OfflineQueue, createDefaultQueue, type FlushReport } from './offlineQueue'
@@ -14,6 +15,7 @@ import type {
   Item,
   LessonSummary,
   Me,
+  SessionPayload,
 } from './types'
 
 export type SubmitResult =
@@ -35,15 +37,19 @@ function isNetworkError(error: unknown): boolean {
 }
 
 export class ApiClient {
-  private userId: string | null = null
+  private token: string | null = null
 
   constructor(
     private readonly baseUrl: string = '',
     public readonly queue: OfflineQueue = createDefaultQueue(),
   ) {}
 
-  setUser(userId: string | null): void {
-    this.userId = userId
+  setToken(token: string | null): void {
+    this.token = token
+  }
+
+  get hasToken(): boolean {
+    return this.token !== null
   }
 
   get pendingCount(): number {
@@ -52,7 +58,7 @@ export class ApiClient {
 
   private headers(): Record<string, string> {
     const h: Record<string, string> = { 'Content-Type': 'application/json' }
-    if (this.userId) h['X-User-Id'] = this.userId
+    if (this.token) h['Authorization'] = `Bearer ${this.token}`
     return h
   }
 
@@ -71,16 +77,39 @@ export class ApiClient {
       }
       throw new ApiError(res.status, detail)
     }
+    if (res.status === 204) return undefined as T
     return (await res.json()) as T
   }
 
-  listLessons(): Promise<LessonSummary[]> {
-    return this.request<LessonSummary[]>('/api/lessons')
-  }
-
+  // ------------------------------------------------------------- sign-in
   /** Public: the avatar tiles on the child sign-in screen. */
   loginAvatars(): Promise<Array<{ user_id: string; name: string; avatar: string | null }>> {
     return this.request('/api/login/avatars')
+  }
+
+  /** One tap, no typing. Stores the returned token. */
+  async loginChild(userId: string): Promise<SessionPayload> {
+    const payload = await this.request<SessionPayload>('/api/login/child', {
+      method: 'POST',
+      body: JSON.stringify({ user_id: userId }),
+    })
+    this.setToken(payload.token)
+    return payload
+  }
+
+  /** Account name plus password. A wrong pair throws ApiError(401). */
+  async loginTeacher(username: string, password: string): Promise<SessionPayload> {
+    const payload = await this.request<SessionPayload>('/api/login/teacher', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    })
+    this.setToken(payload.token)
+    return payload
+  }
+
+  // ------------------------------------------------------------- reading
+  listLessons(): Promise<LessonSummary[]> {
+    return this.request<LessonSummary[]>('/api/lessons')
   }
 
   getItem(lessonId: string, index: number): Promise<Item> {
@@ -95,12 +124,13 @@ export class ApiClient {
     return this.request<ChildRow[]>('/api/dashboard/children')
   }
 
+  // ------------------------------------------------------------- writing
   /**
    * Submit one answer.
    *
-   * A business rejection (403/404/409) is surfaced to the caller so the UI can
-   * explain it.  Only a *connection* problem is queued, because anything else
-   * would be replayed and rejected again.
+   * A business rejection (401/403/404/409) is surfaced to the caller so the UI
+   * can explain it. Only a *connection* problem is queued, because anything
+   * else would be replayed and rejected again.
    */
   async submitAttempt(
     lessonId: string,

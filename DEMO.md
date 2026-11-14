@@ -86,7 +86,8 @@ marker only needs to see each quality attribute actually happen.
 4. Answer it → badge shows **2 saved**.
 5. Set throttling back to **No throttling** / **Online**.
 6. Wait ~3 seconds — the badge turns to **Connected** and the count clears.
-7. Sign out → **Teacher sign in** → show the dashboard row.
+7. Sign out → **Teacher sign in** → type `teacher-1` / `cikgu123` → sign in →
+   show the dashboard row.
 
 **Say:**
 
@@ -124,23 +125,30 @@ marker only needs to see each quality attribute actually happen.
 
 ---
 
-## Segment F — security (15 s)
+## Segment F — security (25 s)
 
 **Do:**
 
-1. While signed in as **Mei Ling**, open the browser console and run:
+1. Sign out, then tap **Teacher sign in**. Point out the account-name and
+   password fields. Type a **wrong** password → show the 401 message.
+2. Type the real password → the dashboard opens.
+3. Open the console and run:
 
 ```js
-fetch('/api/dashboard/children', { headers: { 'X-User-Id': 'child-2' } })
-  .then(r => console.log('status', r.status))
-```
+fetch('/api/dashboard/children')            // no token at all
+  .then(r => console.log('no token      →', r.status))
 
-2. Show the logged `403`.
+fetch('/api/dashboard/children', { headers: { 'X-User-Id': 'teacher-1' } })
+  .then(r => console.log('forged header →', r.status))
+```
 
 **Say:**
 
-> "Role checks live on the server, not in the client. A child account calling the
-> teacher endpoint gets a four-oh-three even when the request is crafted by hand."
+> "Children sign in by tapping a picture, because they cannot type. Teachers need
+> an account name and password, because this view reaches other children's
+> records. The server issues the session token and re-checks the role on every
+> call — so a request with no token, or one that just claims to be a teacher,
+> gets a four-oh-one. The client cannot promote itself."
 
 ---
 

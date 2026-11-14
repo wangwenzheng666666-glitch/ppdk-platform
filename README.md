@@ -22,11 +22,19 @@ both services and prints the URLs. To get a clean demonstration state:
 
 **Demo accounts**
 
-| Account | Role | Sign-in |
-|---|---|---|
-| Aiman | child | tap the cat picture |
-| Mei Ling | child | tap the rabbit picture |
-| Cikgu Nurul | teacher | "Teacher sign in" |
+| Account | Role | Sign-in | Credential |
+|---|---|---|---|
+| Aiman | child | tap the cat picture | none — avatar only |
+| Mei Ling | child | tap the rabbit picture | none — avatar only |
+| Cikgu Nurul | teacher | "Teacher sign in" | `teacher-1` / `cikgu123` |
+
+Children sign in by tapping a picture because they cannot type. Teachers type an
+account name and password, because the teacher view reaches other children's
+data. Both paths end in a **server-issued session token**; the client never
+asserts who it is.
+
+> The teacher credential is seeded for the demo only. A real deployment would
+> provision accounts out of band and never ship a default password.
 
 ### What it looks like
 
@@ -182,14 +190,24 @@ for the network**; correctness arrives afterwards.
 **Demo move:** open the evidence panel, tap ten answers, read out the p95 and
 the "within budget" percentage.
 
-### 3.5 Bonus — Security (role-based access control)
-Not one of the four required attributes, but implemented and tested: the client
-sends who it signed in as and the **server** re-checks the role.
+### 3.5 Bonus — Security (authentication and role-based access control)
+Not one of the four required attributes, but implemented and tested. The client
+never says who it is: both sign-in paths end in a **server-issued token**, and
+every protected endpoint looks the token up and re-reads the role from the
+database.
 
 | Evidence | Where |
 |---|---|
-| A child account gets **403** on the teacher dashboard and a teacher gets **403** on submitting answers | `backend/tests/test_api.py` |
-| Every endpoint requires an identity (**401** without one) | `backend/tests/test_api.py`, `backend/auth/__init__.py` |
+| Children sign in by avatar; teachers need an account name and password (PBKDF2-HMAC-SHA256, 120k rounds, per-user salt) | `backend/api/login.py`, `backend/repositories/db.py` |
+| Wrong password → **401**; unknown account → 401 with the *same* message, so the reply does not reveal which field was wrong | `backend/tests/test_auth.py` |
+| A child id cannot be used on the avatar path to obtain a teacher session | `backend/tests/test_auth.py` |
+| Forged or absent token → **401**; the old `X-User-Id` header no longer works (regression guard) | `backend/tests/test_auth.py` |
+| A child token on a teacher endpoint → **403**; a teacher token cannot submit answers | `backend/tests/test_auth.py` |
+| Sessions live in the database, so a reload or a backend restart does not sign everyone out | `backend/repositories/session_repo.py` |
+
+Assignment 1 already recorded the trade-off: avatar sign-in identifies a learner
+but is not strong identity assurance — which is exactly why the teacher path,
+the one that reaches other children's records, requires a password.
 
 ---
 
@@ -254,9 +272,9 @@ registry edit. `git status` will show exactly one new file.
 
 Honest scope statement for the prototype:
 
-- **Identity is not authenticated cryptographically.** The client sends its user
-  id and the server checks the role; there is no password or token. Suitable for
-  a prototype, not for deployment.
+- **The teacher credential is a seeded demo password.** Passwords are hashed with
+  PBKDF2 and tokens are server-issued, but there is no account management,
+  password reset or lockout, and the demo password is public in this README.
 - **The retry limit is fixed** at one retry (`PPDK_MAX_RETRIES`). The Assignment 1
   report noted per-learner configuration as future work.
 - **No teacher editing UI** — assignment and reward management are read-only in

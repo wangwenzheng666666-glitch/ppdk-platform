@@ -22,6 +22,15 @@ def get(user_id: str) -> User | None:
     )
 
 
+def password_hash(user_id: str) -> str | None:
+    """The stored `salt$hash` for a user, or None when they have no password."""
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT password_hash FROM users WHERE user_id = ?", (user_id,)
+        ).fetchone()
+    return row["password_hash"] if row else None
+
+
 def list_children() -> list[User]:
     with connect() as conn:
         rows = conn.execute(

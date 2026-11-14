@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import os
 import sys
-import tempfile
 
 # make ``import backend...`` work when pytest is run from the repo root
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import pytest
 from fastapi.testclient import TestClient
+
+DEMO_TEACHER = "teacher-1"
+DEMO_PASSWORD = "cikgu123"
 
 
 @pytest.fixture()
@@ -27,11 +29,24 @@ def client(monkeypatch, tmp_path):
         yield c
 
 
-@pytest.fixture()
-def child():
-    return {"X-User-Id": "child-1"}
+def _auth(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture()
-def teacher():
-    return {"X-User-Id": "teacher-1"}
+def child(client):
+    """A signed-in child: the fixture logs in so tests never fake identity."""
+    r = client.post("/api/login/child", json={"user_id": "child-1"})
+    assert r.status_code == 200, r.text
+    return _auth(r.json()["token"])
+
+
+@pytest.fixture()
+def teacher(client):
+    """A signed-in teacher, using the real password path."""
+    r = client.post(
+        "/api/login/teacher",
+        json={"username": DEMO_TEACHER, "password": DEMO_PASSWORD},
+    )
+    assert r.status_code == 200, r.text
+    return _auth(r.json()["token"])
