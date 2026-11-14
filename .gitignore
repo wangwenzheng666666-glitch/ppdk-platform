@@ -14,8 +14,7 @@ node_modules/
 dist/
 .vite/
 
-# evidence images and local logs
-evidence/*.png
+# local logs (evidence screenshots ARE tracked: they are part of the submission)
 *.log
 
 # editors and OS
