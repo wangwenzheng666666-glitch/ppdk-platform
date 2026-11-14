@@ -38,11 +38,12 @@ function stubClient(): ApiClient {
 }
 
 describe('screens render', () => {
-  it('sign-in screen offers the platform name and teacher entry', () => {
+  it('sign-in screen offers the platform name and the teacher entry', () => {
     const body = text(renderToString(<LoginPage client={stubClient()} onSignIn={() => {}} />))
     expect(body).toContain('PPDK Learning')
     expect(body).toContain('Who is learning today?')
-    expect(body).toContain('Teacher sign in')
+    // the teacher entry is pinned to the corner and is the only way in for staff
+    expect(body).toContain('Teacher')
   })
 
   it('child home greets the child by name', () => {

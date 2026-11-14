@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Capture demo screenshots by driving the running app over the Chrome
  * DevTools Protocol.  Used to produce the evidence images for Assignment 2.
  *
@@ -151,3 +151,4 @@ main().catch((err) => {
   console.error('capture failed:', err.message)
   process.exit(1)
 })
+

@@ -18,6 +18,10 @@ interface Props {
 const AVATAR_GLYPH: Record<string, string> = {
   'avatar-cat': '🐱',
   'avatar-rabbit': '🐰',
+  'avatar-bear': '🐻',
+  'avatar-fox': '🦊',
+  'avatar-owl': '🦉',
+  'avatar-turtle': '🐢',
 }
 
 function toSession(payload: SessionPayload): Session {
@@ -79,14 +83,29 @@ export function LoginPage({ client, onSignIn }: Props) {
     }
   }
 
+  /** Teacher entry, pinned to the top-left corner on both screens. */
+  const teacherCorner = (
+    <div className="topbar" style={{ justifyContent: 'flex-start' }}>
+      <button
+        onClick={() => {
+          setTeacherMode((v) => !v)
+          setError(null)
+        }}
+        style={{ minHeight: 64, padding: '10px 20px', fontSize: 17, fontWeight: 600 }}
+        aria-label={teacherMode ? 'Back to the children sign-in' : 'Teacher sign in'}
+      >
+        {teacherMode ? '← Children' : '🔒 Teacher'}
+      </button>
+    </div>
+  )
+
   if (teacherMode) {
     return (
       <div className="screen">
-        <div className="topbar">
-          <div>
-            <h1 className="title">Teacher sign in</h1>
-            <p className="subtitle">Account name and password</p>
-          </div>
+        {teacherCorner}
+        <div>
+          <h1 className="title">Teacher sign in</h1>
+          <p className="subtitle">Account name and password</p>
         </div>
 
         {error && (
@@ -123,12 +142,13 @@ export function LoginPage({ client, onSignIn }: Props) {
             />
           </label>
 
-          <button type="submit" className="primary" disabled={busy || !username || !password}>
+          <button
+            type="submit"
+            className="primary"
+            disabled={busy || !username || !password}
+            style={{ minHeight: 88 }}
+          >
             {busy ? 'Signing in…' : 'Sign in'}
-          </button>
-
-          <button type="button" onClick={() => { setTeacherMode(false); setError(null) }}>
-            ← Back to children
           </button>
         </form>
       </div>
@@ -137,11 +157,11 @@ export function LoginPage({ client, onSignIn }: Props) {
 
   return (
     <div className="screen">
-      <div className="topbar">
-        <div>
-          <h1 className="title">PPDK Learning</h1>
-          <p className="subtitle">Who is learning today?</p>
-        </div>
+      {teacherCorner}
+
+      <div>
+        <h1 className="title">PPDK Learning</h1>
+        <p className="subtitle">Who is learning today?</p>
       </div>
 
       {error && (
@@ -160,20 +180,15 @@ export function LoginPage({ client, onSignIn }: Props) {
             className="lesson-card"
             onClick={() => void pick(row)}
             aria-label={`Sign in as ${row.name}`}
+            style={{ minHeight: 200, alignItems: 'center', textAlign: 'center' }}
           >
-            <span style={{ fontSize: 64 }} aria-hidden="true">
+            <span style={{ fontSize: 56, lineHeight: 1 }} aria-hidden="true">
               {AVATAR_GLYPH[row.avatar ?? ''] ?? '🙂'}
             </span>
             <span className="name">{row.name}</span>
             <span className="skill">Tap your picture</span>
           </button>
         ))}
-      </div>
-
-      <div style={{ marginTop: 'auto', paddingTop: 24 }}>
-        <button onClick={() => { setTeacherMode(true); setError(null) }}>
-          Teacher sign in
-        </button>
       </div>
     </div>
   )

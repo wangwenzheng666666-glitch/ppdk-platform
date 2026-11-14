@@ -4,6 +4,8 @@
  * Design constraints that come straight from the case study:
  *  - one question on screen, nothing else competing for attention
  *  - every answer button is at least 160px tall
+ *  - the question is spoken, because these are listening tasks for children
+ *    who cannot read it themselves
  *  - the reaction to a tap is drawn on the very next frame, before the server
  *    has replied; correctness arrives afterwards
  */
@@ -12,6 +14,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ApiClient } from '../api/client'
 import type { Item } from '../api/types'
 import { audio } from '../audio/audioEngine'
+import { speech } from '../audio/speech'
 import { measureAck, recordRoundTrip } from '../state/perfLog'
 
 type Feedback =
@@ -35,6 +38,8 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<boolean[]>([])
   const [retryUsed, setRetryUsed] = useState(false)
+  const [ttsNotice, setTtsNotice] = useState<string | null>(null)
+  const spokenFor = useRef<string | null>(null)
   const mounted = useRef(true)
 
   useEffect(() => {
@@ -54,6 +59,7 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
   // a different activity must not reuse another lesson's cached questions
   useEffect(() => {
     cache.current.clear()
+    spokenFor.current = null
   }, [lessonId])
 
   const load = useCallback(
@@ -62,6 +68,7 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
       setFeedback(null)
       setSelected(null)
       setRetryUsed(false)
+      setTtsNotice(null)
 
       const cached = cache.current.get(i)
       if (cached) {
@@ -91,6 +98,44 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
   useEffect(() => {
     void load(index)
   }, [index, load])
+
+  /**
+   * Speak every new question on its own.
+   *
+   * `spokenFor` guards against re-speaking the same item on an unrelated
+   * re-render. Failure is silent here: the text is always on screen, and
+   * warning on every question would clutter devices with no voice installed.
+   */
+  useEffect(() => {
+    if (!item) return
+    if (spokenFor.current === item.item_id) return
+    spokenFor.current = item.item_id
+    void (async () => {
+      const ok = await speech.prime()
+      if (!mounted.current) return
+      if (ok) speech.speak(item.prompt)
+      else audio.play('tap')
+    })()
+  }, [item])
+
+  // leaving the activity must not leave a voice talking to an empty room
+  useEffect(() => () => speech.cancel(), [])
+
+  /** Replay the question. Only here do we report that a voice is missing. */
+  function replayQuestion(): void {
+    void audio.unlock()
+    if (!item) return
+    void (async () => {
+      if (!speech.hasVoice) await speech.prime()
+      const spoke = speech.speak(item.prompt)
+      if (spoke) {
+        setTtsNotice(null)
+      } else {
+        audio.play('tap')
+        setTtsNotice('No speech voice on this device — read the question on screen.')
+      }
+    })()
+  }
 
   function choose(value: string) {
     if (busy || !item) return
@@ -144,6 +189,7 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
   function next() {
     if (!item) return
     audio.play('tap')
+    speech.cancel()
     if (item.index + 1 >= item.item_count) {
       onExit()
       return
@@ -151,13 +197,14 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
     setIndex(item.index + 1)
   }
 
-  const locked = feedback !== null && (feedback.kind === 'correct' || feedback.kind === 'queued')
+  const locked =
+    feedback !== null && (feedback.kind === 'correct' || feedback.kind === 'queued')
 
   return (
     <div className="screen">
       <div className="topbar">
         <button onClick={onExit} aria-label="Leave this activity">
-          ← Back
+          {'\u2190'} Back
         </button>
         <div className="progress-dots" aria-label="Progress">
           {Array.from({ length: item?.item_count ?? 0 }).map((_, i) => (
@@ -176,22 +223,30 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
 
       {error && <div className="feedback wrong">{error}</div>}
 
-      {!item && !error && <p className="muted">Loading…</p>}
+      {!item && !error && <p className="muted">Loading{'\u2026'}</p>}
 
       {item && (
         <>
           <div className="prompt-row">
             <h2 className="prompt">{item.prompt}</h2>
             <button
-              aria-label="Read the question again"
-              onClick={() => {
-                void audio.unlock()
-                audio.play('tap')
-              }}
+              aria-label="Say the question again"
+              onClick={() => replayQuestion()}
+              title="Say it again"
             >
-              🔊
+              {'\u{1F50A}'}
             </button>
           </div>
+
+          {ttsNotice && (
+            <p
+              className="muted"
+              style={{ textAlign: 'center', marginTop: -8 }}
+              role="status"
+            >
+              {ttsNotice}
+            </p>
+          )}
 
           <div className="choice-grid">
             {item.choices.map((choice) => {
@@ -218,27 +273,32 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
 
           {feedback && (
             <div
-              className={'feedback' + (feedback.kind === 'correct' || feedback.kind === 'queued' ? '' : ' wrong')}
+              className={
+                'feedback' +
+                (feedback.kind === 'correct' || feedback.kind === 'queued' ? '' : ' wrong')
+              }
               role="status"
               aria-live="assertive"
             >
               <span className="icon" aria-hidden="true">
-                {feedback.kind === 'correct' ? '✓' : feedback.kind === 'queued' ? '⤓' : '↻'}
+                {feedback.kind === 'correct'
+                  ? '\u2713'
+                  : feedback.kind === 'queued'
+                    ? '\u2913'
+                    : '\u21bb'}
               </span>
               <span>
                 {feedback.kind === 'correct' && `Well done! +${feedback.points} points`}
-                {feedback.kind === 'queued' && 'Saved on this tablet — it will sync later'}
+                {feedback.kind === 'queued' &&
+                  'Saved on this tablet \u2014 it will sync later'}
                 {feedback.kind === 'wrong' && feedback.hint}
-                {feedback.kind === 'wrong' && retryUsed
-                  ? ' '
-                  : null}
               </span>
             </div>
           )}
 
           {(locked || (feedback?.kind === 'wrong' && retryUsed)) && (
             <button className="primary" onClick={next} style={{ minHeight: 96 }}>
-              {item.index + 1 >= item.item_count ? 'Finish' : 'Next →'}
+              {item.index + 1 >= item.item_count ? 'Finish' : 'Next \u2192'}
             </button>
           )}
         </>

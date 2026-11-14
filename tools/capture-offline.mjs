@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Capture the offline-resilience evidence.
  *
  * Drives the running app through a real network outage using CDP network
@@ -146,7 +146,7 @@ async function main() {
   // ---- prove the answers reached the teacher ----
   console.log('sign out:', await clickByText(ws, 'Sign out'))
   await sleep(1200)
-  console.log('teacher:', await clickByText(ws, 'Teacher sign in'))
+  console.log('teacher:', await clickByText(ws, 'Teacher'))
   await sleep(900)
   await shot(ws, '11-teacher-sign-in')
 
@@ -181,3 +181,4 @@ main().catch((err) => {
   console.error('capture failed:', err.message)
   process.exit(1)
 })
+

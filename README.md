@@ -22,11 +22,18 @@ both services and prints the URLs. To get a clean demonstration state:
 
 **Demo accounts**
 
+The sign-in screen shows one tile per child; the teacher entry is the padlock
+button in the **top-left corner**.
+
 | Account | Role | Sign-in | Credential |
 |---|---|---|---|
-| Aiman | child | tap the cat picture | none — avatar only |
-| Mei Ling | child | tap the rabbit picture | none — avatar only |
-| Cikgu Nurul | teacher | "Teacher sign in" | `teacher-1` / `cikgu123` |
+| Aiman 🐱 | child | tap the cat picture | none — avatar only |
+| Mei Ling 🐰 | child | tap the rabbit picture | none — avatar only |
+| Farah 🐻 | child | tap the bear picture | none — avatar only |
+| Daniel 🦊 | child | tap the fox picture | none — avatar only |
+| Kavitha 🦉 | child | tap the owl picture | none — avatar only |
+| Zhi Hao 🐢 | child | tap the turtle picture | none — avatar only |
+| Cikgu Nurul | teacher | 🔒 **Teacher** (top-left) | `teacher-1` / `cikgu123` |
 
 Children sign in by tapping a picture because they cannot type. Teachers type an
 account name and password, because the teacher view reaches other children's
@@ -141,6 +148,8 @@ asserted against the stylesheet:
 | Six colour pairs meet WCAG AA; body text and button labels reach AAA | `src/a11y/contrast.test.ts` (computed, not eyeballed) |
 | Above measurements repeated on the rendered page | `tools/measure-a11y.mjs` → `evidence/a11y-measured.json` |
 | Visible focus ring, `prefers-reduced-motion`, `aria-live` on feedback | `src/styles.css`, `src/pages/LessonRunnerPage.tsx` |
+| **Every question is spoken** with the Web Speech API (slowed to rate 0.85), because these are listening tasks for children who cannot read the prompt; the 🔊 button repeats it | `src/audio/speech.ts`, `src/audio/speech.test.ts` (9 tests) |
+| No voice installed → the text is still shown, the 🔊 button explains it, and a tone keeps the interaction audible | `src/pages/LessonRunnerPage.tsx` |
 | Wrong answers show a gentle hint, never a red cross | `evidence/04-feedback-wrong.png` |
 
 ### 3.2 Modularity / Extensibility

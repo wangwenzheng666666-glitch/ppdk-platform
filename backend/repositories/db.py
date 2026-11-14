@@ -108,13 +108,23 @@ def init_db() -> None:
 
 
 def seed_demo_users() -> None:
-    """Two children and one teacher so the prototype is usable immediately."""
+    """A small class plus one teacher, so the prototype is usable immediately.
+
+    Six children is enough for a dashboard that is not trivially empty, and
+    every avatar is distinct so a non-reading child can recognise their own.
+    """
     teacher_hash = hash_password(DEMO_TEACHER_PASSWORD)
-    rows = [
-        ("child-1", "Aiman", "child", "avatar-cat", None),
-        ("child-2", "Mei Ling", "child", "avatar-rabbit", None),
-        (DEMO_TEACHER_USERNAME, "Cikgu Nurul", "teacher", None, teacher_hash),
+    children = [
+        ("child-1", "Aiman", "avatar-cat"),
+        ("child-2", "Mei Ling", "avatar-rabbit"),
+        ("child-3", "Farah", "avatar-bear"),
+        ("child-4", "Daniel", "avatar-fox"),
+        ("child-5", "Kavitha", "avatar-owl"),
+        ("child-6", "Zhi Hao", "avatar-turtle"),
     ]
+    rows = [(uid, name, "child", avatar, None) for uid, name, avatar in children]
+    rows.append((DEMO_TEACHER_USERNAME, "Cikgu Nurul", "teacher", None, teacher_hash))
+
     with connect() as conn:
         conn.executemany(
             "INSERT OR IGNORE INTO users (user_id, name, role, avatar, password_hash) "
