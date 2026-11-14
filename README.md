@@ -116,12 +116,23 @@ SQLAlchemy, which is why the activity rules are testable without a server.
 *Decision:* one question per screen, no decoration, avatar sign-in, spoken
 prompt button.
 
+Measured in a real browser at 1280×900 (`tools/measure-a11y.mjs`), not just
+asserted against the stylesheet:
+
+| Measurement | Result |
+|---|---|
+| Smallest target on the sign-in screen | **112 px** (adults need 44–48) |
+| Answer buttons on the activity screen | **582 × 160 px** |
+| Smallest target anywhere (adult chrome: *Sign out*, evidence reset) | **44 px**, the WCAG 2.5.5 minimum |
+| Text contrast, every element sampled | **7.03:1 – 17.85:1, all AAA** |
+| Double-tap delay | removed via `touch-action: manipulation` |
+
 | Evidence | Where |
 |---|---|
-| Every answer button is **160 px tall**, default target **112 px** (adults need 44–48 px) | `src/styles.css`, asserted in `src/a11y/targets.test.ts` |
-| All six colour pairs meet **WCAG AA**; body text and button labels reach **AAA** | `src/a11y/contrast.test.ts` (computed, not eyeballed) |
-| `touch-action: manipulation` removes the 300 ms double-tap delay on touch panels | `src/styles.css` |
-| Visible focus ring, `prefers-reduced-motion` respected, `aria-live` on feedback | `src/styles.css`, `src/pages/LessonRunnerPage.tsx` |
+| 160 px answer buttons, 112 px default target | `src/styles.css`, asserted in `src/a11y/targets.test.ts` |
+| Six colour pairs meet WCAG AA; body text and button labels reach AAA | `src/a11y/contrast.test.ts` (computed, not eyeballed) |
+| Above measurements repeated on the rendered page | `tools/measure-a11y.mjs` → `evidence/a11y-measured.json` |
+| Visible focus ring, `prefers-reduced-motion`, `aria-live` on feedback | `src/styles.css`, `src/pages/LessonRunnerPage.tsx` |
 | Wrong answers show a gentle hint, never a red cross | `evidence/04-feedback-wrong.png` |
 
 ### 3.2 Modularity / Extensibility

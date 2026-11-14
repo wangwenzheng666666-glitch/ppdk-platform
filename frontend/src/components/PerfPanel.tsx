@@ -80,7 +80,7 @@ export function PerfPanel({ online, pending, audioReady }: Props) {
 
       <div style={{ marginTop: 8 }}>
         <button
-          style={{ minHeight: 40, minWidth: 40, padding: '4px 12px', fontSize: 15 }}
+          style={{ minHeight: 44, minWidth: 44, padding: '6px 14px', fontSize: 15 }}
           onClick={() => clearSamples()}
         >
           reset measurements
