@@ -1,0 +1,98 @@
+"""Shared activity contract.
+
+Every learning activity implements this interface.  Nothing in the rest of
+the backend imports a concrete lesson: the API, the pipeline and the services
+only ever see ``Lesson``.  This is what makes a new activity a drop-in folder
+(see ``core/lessons``) instead of an edit to existing code.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from typing import ClassVar, Sequence
+
+
+# --------------------------------------------------------------------------
+# value objects shared by all activities
+# --------------------------------------------------------------------------
+@dataclass(frozen=True)
+class Choice:
+    """One selectable answer on the child's screen."""
+
+    value: str
+    label: str
+    audio: str | None = None
+    image: str | None = None
+
+
+@dataclass(frozen=True)
+class Item:
+    """One question/prompt presented to the child."""
+
+    item_id: str
+    prompt: str
+    audio: str | None = None
+    choices: Sequence[Choice] = field(default_factory=tuple)
+
+
+@dataclass(frozen=True)
+class GradeResult:
+    """Outcome of checking one submitted answer."""
+
+    correct: bool
+    hint: str | None = None
+    # points awarded when correct; the reward service decides the final number
+    points: int = 0
+
+
+@dataclass(frozen=True)
+class LessonInfo:
+    """Read-only description used by the dashboard to list activities."""
+
+    lesson_id: str
+    title: str
+    skill: str
+    item_count: int
+
+
+# --------------------------------------------------------------------------
+# the contract itself
+# --------------------------------------------------------------------------
+class Lesson(ABC):
+    """Abstract base class for one learning activity.
+
+    Subclasses declare three class attributes and implement three methods.
+    No other coupling to the rest of the system is allowed.
+    """
+
+    lesson_id: ClassVar[str]
+    title: ClassVar[str]
+    skill: ClassVar[str]
+
+    # -- read side ---------------------------------------------------------
+    @property
+    @abstractmethod
+    def item_count(self) -> int:
+        """How many items this activity contains."""
+
+    @abstractmethod
+    def item(self, index: int) -> Item:
+        """Return the item at ``index`` (0-based)."""
+
+    # -- write side --------------------------------------------------------
+    @abstractmethod
+    def grade(self, item: Item, answer: str) -> GradeResult:
+        """Check ``answer`` against ``item`` and return the outcome."""
+
+    # -- convenience -------------------------------------------------------
+    def info(self) -> LessonInfo:
+        return LessonInfo(
+            lesson_id=self.lesson_id,
+            title=self.title,
+            skill=self.skill,
+            item_count=self.item_count,
+        )
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f"<{type(self).__name__} {self.lesson_id}>"

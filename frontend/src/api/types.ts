@@ -1,0 +1,60 @@
+/** Types shared with the FastAPI backend. */
+
+export interface LessonSummary {
+  lesson_id: string
+  title: string
+  skill: string
+  item_count: number
+}
+
+export interface Choice {
+  value: string
+  label: string
+  audio: string | null
+  image: string | null
+}
+
+export interface Item {
+  lesson_id: string
+  lesson_title: string
+  index: number
+  item_count: number
+  item_id: string
+  prompt: string
+  audio: string | null
+  choices: Choice[]
+}
+
+export interface AttemptOutcome {
+  correct: boolean
+  hint: string | null
+  points_awarded: number
+  reward_total: number
+  attempt_no: number
+  retries_left: number
+  solved: boolean
+}
+
+export interface ChildRow {
+  child_id: string
+  name: string
+  avatar: string | null
+  points: number
+  solved_items: number
+  per_lesson: Record<string, { solved: number; attempted: number }>
+}
+
+export interface Me {
+  user_id: string
+  name: string
+  role: 'child' | 'teacher'
+  points: number
+}
+
+export interface PendingAttempt {
+  id: string
+  lesson_id: string
+  item_id: string
+  answer: string
+  queuedAt: number
+}

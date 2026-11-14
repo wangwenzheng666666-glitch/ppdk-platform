@@ -1,0 +1,314 @@
+/* PPDK Learning — visual design for children with special needs.
+ *
+ * Rules that matter for the accessibility attribute:
+ *  - every interactive target is at least 112px tall (guidance is 44-48px for
+ *    adults; children with motor differences need far more)
+ *  - no colour-only signals: state is also shown by icon and text
+ *  - touch-action: manipulation removes the 300ms double-tap delay, which is
+ *    also what keeps feedback inside the 100ms budget
+ */
+
+:root {
+  --bg: #fffdf7;
+  --surface: #ffffff;
+  --ink: #12181f;
+  --ink-muted: #4a5560;
+  --primary: #10457a;
+  --primary-ink: #ffffff;
+  --success: #0f6b3f;
+  --success-ink: #ffffff;
+  --hint: #8a4708;
+  --hint-ink: #ffffff;
+  --focus: #b45309;
+  --border: #d7d2c6;
+
+  --target: 112px;
+  --radius: 20px;
+  --gap: 20px;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  /* removes the 300ms tap delay on touch devices and smartboards */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  font-size: 22px;
+  line-height: 1.45;
+  /* children lean on the screen: no accidental text selection or rubber-banding */
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+.screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 24px clamp(16px, 4vw, 48px) 32px;
+  gap: var(--gap);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 20px;
+}
+
+/* ---------- buttons ---------- */
+button {
+  font: inherit;
+  color: inherit;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+  min-height: var(--target);
+  min-width: var(--target);
+  padding: 18px 24px;
+  cursor: pointer;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:focus-visible {
+  outline: 5px solid var(--focus);
+  outline-offset: 3px;
+}
+
+button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+  font-weight: 700;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(32px, 6vw, 64px);
+  font-weight: 700;
+  min-height: 160px;
+  flex: 1 1 0;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--gap);
+}
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--gap);
+}
+
+.lesson-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  min-height: 180px;
+}
+
+.lesson-card .skill {
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.lesson-card .name {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* ---------- prompt ---------- */
+.prompt {
+  font-size: clamp(30px, 5vw, 52px);
+  font-weight: 700;
+  text-align: center;
+  margin: 8px 0 4px;
+}
+
+.prompt-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ---------- feedback ---------- */
+.feedback {
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--success-ink);
+  background: var(--success);
+}
+
+.feedback.wrong {
+  background: var(--hint);
+  color: var(--hint-ink);
+}
+
+.feedback .icon {
+  font-size: 34px;
+  line-height: 1;
+}
+
+/* ---------- offline / status ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 17px;
+  font-weight: 600;
+  border: 2px solid var(--border);
+  background: var(--surface);
+}
+
+.badge.offline {
+  background: var(--hint);
+  color: var(--hint-ink);
+  border-color: var(--hint);
+}
+
+.progress-dots {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface);
+}
+
+.dot.done {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.dot.current {
+  border-color: var(--primary);
+  border-width: 4px;
+}
+
+/* ---------- tables (teacher) ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 19px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 14px 12px;
+  border-bottom: 2px solid var(--border);
+}
+
+th {
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+/* ---------- dev / evidence panel ---------- */
+.dev {
+  margin-top: auto;
+  border-top: 2px dashed var(--border);
+  padding-top: 16px;
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+.dev summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink);
+  font-size: 17px;
+}
+
+.dev table {
+  font-size: 15px;
+  margin-top: 10px;
+}
+
+.dev th,
+.dev td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mono {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
