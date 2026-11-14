@@ -11,8 +11,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 import pytest
 from fastapi.testclient import TestClient
 
-DEMO_TEACHER = "teacher-1"
-DEMO_PASSWORD = "cikgu123"
+from backend.repositories.db import DEMO_TEACHER_PASSWORD, DEMO_TEACHER_USERNAME
+
+DEMO_TEACHER = DEMO_TEACHER_USERNAME
+DEMO_PASSWORD = DEMO_TEACHER_PASSWORD
 
 
 @pytest.fixture()

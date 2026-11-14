@@ -27,13 +27,13 @@ button in the **top-left corner**.
 
 | Account | Role | Sign-in | Credential |
 |---|---|---|---|
-| Aiman 🐱 | child | tap the cat picture | none — avatar only |
+| Adi 🐱 | child | tap the cat picture | none — avatar only |
 | Mei Ling 🐰 | child | tap the rabbit picture | none — avatar only |
 | Farah 🐻 | child | tap the bear picture | none — avatar only |
 | Daniel 🦊 | child | tap the fox picture | none — avatar only |
 | Kavitha 🦉 | child | tap the owl picture | none — avatar only |
 | Zhi Hao 🐢 | child | tap the turtle picture | none — avatar only |
-| Cikgu Nurul | teacher | 🔒 **Teacher** (top-left) | `teacher-1` / `cikgu123` |
+| Cikgu Nurul | teacher | 🔒 **Teacher** (top-left) | **`admin` / `admin123`** |
 
 Children sign in by tapping a picture because they cannot type. Teachers type an
 account name and password, because the teacher view reaches other children's
@@ -45,11 +45,21 @@ asserts who it is.
 
 ### What it looks like
 
-| Sign in | Activity | Feedback | Evidence |
+| Sign in | Count the objects | Find a letter | Find a shape |
 |---|---|---|---|
-| ![sign in](evidence/01-sign-in.png) | ![activity](evidence/03-activity.png) | ![wrong answer](evidence/04-feedback-wrong.png) | ![evidence panel](evidence/06-evidence-panel.png) |
+| ![sign in](evidence/01-sign-in.png) | ![counting](evidence/13-lesson-counting.png) | ![literacy](evidence/14-lesson-literacy.png) | ![shapes](evidence/15-lesson-shapes.png) |
 
-The fourth image is the live evidence panel: **16.0 ms p95** tap-to-paint against
+Every question carries something to look at, because our learners cannot read
+the prompt: the counting task shows exactly the objects to count, the literacy
+task shows a picture of the word, and the shapes task draws the shapes on the
+buttons. A backend test (`test_every_item_is_answerable_without_reading`)
+fails if a future activity is added without a visual or glyphs.
+
+| Feedback | Evidence panel |
+|---|---|
+| ![wrong answer](evidence/04-feedback-wrong.png) | ![evidence panel](evidence/06-evidence-panel.png) |
+
+The second image is the live evidence panel: **16.0 ms p95** tap-to-paint against
 the 100 ms budget, with 100 % of samples inside it.
 
 ### Offline behaviour, captured with a real network outage
@@ -136,9 +146,11 @@ asserted against the stylesheet:
 
 | Measurement | Result |
 |---|---|
-| Smallest target on the sign-in screen | **112 px** (adults need 44–48) |
-| Answer buttons on the activity screen | **582 × 160 px** |
-| Smallest target anywhere (adult chrome: *Sign out*, evidence reset) | **44 px**, the WCAG 2.5.5 minimum |
+| Child avatar tile | **281 × 200 px** |
+| Answer buttons | **582 × 160 px** |
+| Speaker / back buttons | **112 × 112 px** |
+| Teacher corner button (adult, top-left) | **131 × 64 px** |
+| Smallest target anywhere (*Sign out*, evidence reset) | **44 px**, the WCAG 2.5.5 minimum |
 | Text contrast, every element sampled | **7.03:1 – 17.85:1, all AAA** |
 | Double-tap delay | removed via `touch-action: manipulation` |
 
@@ -146,9 +158,10 @@ asserted against the stylesheet:
 |---|---|
 | 160 px answer buttons, 112 px default target | `src/styles.css`, asserted in `src/a11y/targets.test.ts` |
 | Six colour pairs meet WCAG AA; body text and button labels reach AAA | `src/a11y/contrast.test.ts` (computed, not eyeballed) |
-| Above measurements repeated on the rendered page | `tools/measure-a11y.mjs` → `evidence/a11y-measured.json` |
+| Above measurements repeated on the rendered page | `tools/measure-a11y.mjs` → `evidence/a11y-measured.json`, printed by `tools/print-a11y.py` |
 | Visible focus ring, `prefers-reduced-motion`, `aria-live` on feedback | `src/styles.css`, `src/pages/LessonRunnerPage.tsx` |
 | **Every question is spoken** with the Web Speech API (slowed to rate 0.85), because these are listening tasks for children who cannot read the prompt; the 🔊 button repeats it | `src/audio/speech.ts`, `src/audio/speech.test.ts` (9 tests) |
+| **Every question is also picture-answerable** — objects to count, a picture of the word, or shapes drawn on the buttons — enforced by a contract test | `test_api.py::test_every_item_is_answerable_without_reading` |
 | No voice installed → the text is still shown, the 🔊 button explains it, and a tone keeps the interaction audible | `src/pages/LessonRunnerPage.tsx` |
 | Wrong answers show a gentle hint, never a red cross | `evidence/04-feedback-wrong.png` |
 

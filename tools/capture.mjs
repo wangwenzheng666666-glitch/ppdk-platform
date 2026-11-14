@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Capture demo screenshots by driving the running app over the Chrome
  * DevTools Protocol.  Used to produce the evidence images for Assignment 2.
  *
@@ -99,7 +99,7 @@ async function main() {
   await shot(ws, '01-sign-in')
 
   // 2. child home
-  console.log('click child:', await clickByText(ws, 'Aiman'))
+  console.log('click child:', await clickByText(ws, 'Adi'))
   await sleep(1800)
   await shot(ws, '02-child-home')
 

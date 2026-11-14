@@ -120,12 +120,25 @@ button:disabled {
 
 .choice {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   font-size: clamp(32px, 6vw, 64px);
   font-weight: 700;
   min-height: 160px;
   flex: 1 1 0;
+}
+
+.choice-glyph {
+  font-size: clamp(56px, 9vw, 104px);
+  line-height: 1;
+}
+
+.choice-label {
+  font-size: 0.62em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .choice-grid {
@@ -170,6 +183,20 @@ button:disabled {
 }
 
 /* ---------- prompt ---------- */
+.prompt-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: clamp(56px, 11vw, 120px);
+  line-height: 1.05;
+  text-align: center;
+  /* the objects must be countable at a glance, so keep them on one or two rows */
+  max-width: 100%;
+  margin: 4px auto 0;
+}
+
 .prompt {
   font-size: clamp(30px, 5vw, 52px);
   font-weight: 700;

@@ -1,4 +1,8 @@
-"""Numeracy activity: count the objects and pick the right number."""
+"""Numeracy activity: count the objects and pick the right number.
+
+The objects themselves are part of the item — a child who cannot read
+"how many apples?" has nothing to count otherwise.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +11,7 @@ from ...registry import register
 
 
 def _num_choices(*values: int) -> tuple[Choice, ...]:
+    """Numbers stay as numerals: they are the one symbol set we teach directly."""
     return tuple(Choice(value=str(v), label=str(v)) for v in values)
 
 
@@ -16,27 +21,30 @@ class CountingLesson(Lesson):
     title = "Count the apples"
     skill = "numeracy"
 
+    # item_id, spoken/printed question, correct count, choice pair, object
     _ITEMS = (
-        ("c-1", "How many apples?", 2, (2, 3)),
-        ("c-2", "How many stars?", 3, (1, 3)),
-        ("c-3", "How many ducks?", 1, (1, 2)),
-        ("c-4", "How many balloons?", 4, (3, 4)),
-        ("c-5", "How many cakes?", 2, (2, 4)),
+        ("c-1", "How many apples?", 2, (2, 3), "\U0001F34E"),
+        ("c-2", "How many stars?", 3, (1, 3), "\u2B50"),
+        ("c-3", "How many ducks?", 1, (1, 2), "\U0001F986"),
+        ("c-4", "How many balloons?", 4, (3, 4), "\U0001F388"),
+        ("c-5", "How many cakes?", 2, (2, 4), "\U0001F370"),
     )
 
     def __init__(self) -> None:
-        self._answers = {iid: ans for iid, _, ans, _ in self._ITEMS}
+        self._answers = {iid: ans for iid, _, ans, _, _ in self._ITEMS}
 
     @property
     def item_count(self) -> int:
         return len(self._ITEMS)
 
     def item(self, index: int) -> Item:
-        iid, prompt, _, numerals = self._ITEMS[index]
+        iid, prompt, count, numerals, glyph = self._ITEMS[index]
         return Item(
             item_id=iid,
             prompt=prompt,
             audio=f"{self.lesson_id}/{iid}.mp3",
+            # the stimulus: exactly the objects that must be counted
+            visual=glyph * count,
             choices=_num_choices(*numerals),
         )
 

@@ -227,6 +227,13 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
 
       {item && (
         <>
+          {/* the stimulus: what the question is actually about */}
+          {item.visual && (
+            <div className="prompt-visual" aria-hidden="true">
+              {item.visual}
+            </div>
+          )}
+
           <div className="prompt-row">
             <h2 className="prompt">{item.prompt}</h2>
             <button
@@ -259,13 +266,23 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
                   onClick={() => choose(choice.value)}
                   disabled={busy || locked}
                   aria-pressed={isSelected}
+                  aria-label={choice.label}
                   style={
                     isSelected && !showCorrect
                       ? { borderColor: 'var(--primary)', borderWidth: 6 }
                       : undefined
                   }
                 >
-                  {choice.label}
+                  {choice.glyph ? (
+                    <>
+                      <span className="choice-glyph" aria-hidden="true">
+                        {choice.glyph}
+                      </span>
+                      <span className="choice-label">{choice.label}</span>
+                    </>
+                  ) : (
+                    choice.label
+                  )}
                 </button>
               )
             })}

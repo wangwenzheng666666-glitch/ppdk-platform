@@ -153,3 +153,25 @@ def test_every_lesson_obeys_the_contract(client, child):
         assert item["choices"], f"{lesson['lesson_id']} exposes no choices"
         for choice in item["choices"]:
             assert choice["value"]
+
+
+def test_every_item_is_answerable_without_reading(client, child):
+    """Accessibility as a contract, not a hope.
+
+    Our learners cannot read, so a question made only of words is not
+    answerable. Every item must show either a stimulus to look at or glyphs on
+    the buttons. If someone adds a text-only activity, this fails.
+    """
+    lessons = client.get("/api/lessons", headers=child).json()
+    assert lessons
+    for lesson in lessons:
+        for index in range(lesson["item_count"]):
+            item = client.get(
+                f"/api/lessons/{lesson['lesson_id']}/items/{index}", headers=child
+            ).json()
+            has_visual = bool(item.get("visual"))
+            has_glyph = any(choice.get("glyph") for choice in item["choices"])
+            assert has_visual or has_glyph, (
+                f"{lesson['lesson_id']}/{item['item_id']} offers neither a visual "
+                f"nor glyphs, so a non-reading child cannot answer it"
+            )

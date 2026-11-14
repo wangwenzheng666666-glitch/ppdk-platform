@@ -1,4 +1,8 @@
-"""Cognitive activity: recognise a shape from a spoken instruction."""
+"""Cognitive activity: recognise a shape from a spoken instruction.
+
+The answers are drawn as shapes rather than named, because a child who cannot
+read "triangle" can still recognise one.
+"""
 
 from __future__ import annotations
 
@@ -21,6 +25,11 @@ class ShapesLesson(Lesson):
     )
 
     _ALL = ("circle", "square", "triangle")
+    _GLYPH = {
+        "circle": "\u25CF",
+        "square": "\u25A0",
+        "triangle": "\u25B2",
+    }
 
     def __init__(self) -> None:
         self._answers = {iid: shape for iid, _, shape in self._ITEMS}
@@ -36,7 +45,7 @@ class ShapesLesson(Lesson):
             prompt=prompt,
             audio=f"{self.lesson_id}/{iid}.mp3",
             choices=tuple(
-                Choice(value=s, label=s.capitalize(), image=f"shapes/{s}.svg")
+                Choice(value=s, label=s.capitalize(), glyph=self._GLYPH[s])
                 for s in self._ALL
             ),
         )

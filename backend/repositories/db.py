@@ -53,8 +53,11 @@ CREATE TABLE IF NOT EXISTS rewards (
 
 # Demo credential. Documented in the README; a real deployment would provision
 # teacher accounts out of band instead of seeding one.
-DEMO_TEACHER_USERNAME = "teacher-1"
-DEMO_TEACHER_PASSWORD = "cikgu123"
+DEMO_TEACHER_USERNAME = "admin"
+DEMO_TEACHER_PASSWORD = "admin123"
+# the account name used by an earlier seed; removed on upgrade so the demo has
+# exactly one staff login to remember
+LEGACY_TEACHER_USERNAME = "teacher-1"
 
 _PBKDF2_ROUNDS = 120_000
 
@@ -115,7 +118,7 @@ def seed_demo_users() -> None:
     """
     teacher_hash = hash_password(DEMO_TEACHER_PASSWORD)
     children = [
-        ("child-1", "Aiman", "avatar-cat"),
+        ("child-1", "Adi", "avatar-cat"),
         ("child-2", "Mei Ling", "avatar-rabbit"),
         ("child-3", "Farah", "avatar-bear"),
         ("child-4", "Daniel", "avatar-fox"),
@@ -135,4 +138,12 @@ def seed_demo_users() -> None:
         conn.execute(
             "UPDATE users SET password_hash = ? WHERE user_id = ? AND password_hash IS NULL",
             (teacher_hash, DEMO_TEACHER_USERNAME),
+        )
+        # drop the previous demo staff login so there is only one to remember
+        conn.execute(
+            "DELETE FROM users WHERE user_id = ?", (LEGACY_TEACHER_USERNAME,)
+        )
+        # the first child was renamed in review
+        conn.execute(
+            "UPDATE users SET name = 'Adi' WHERE user_id = 'child-1'"
         )

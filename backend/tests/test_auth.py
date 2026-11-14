@@ -1,4 +1,4 @@
-"""Sign-in and session tests.
+﻿"""Sign-in and session tests.
 
 These are the security evidence for Assignment 2: the client never asserts who
 it is, tokens are checked server-side, and the teacher path needs a password
@@ -20,7 +20,7 @@ def test_child_signs_in_with_an_avatar_and_gets_a_token(client):
     body = r.json()
     assert body["token"]
     assert body["user"]["role"] == "child"
-    assert body["user"]["name"] == "Aiman"
+    assert body["user"]["name"] == "Adi"
 
 
 def test_unknown_child_cannot_sign_in(client):
@@ -97,7 +97,7 @@ def test_a_forged_token_is_rejected(client):
 
 def test_the_old_identity_header_no_longer_works(client):
     """Regression guard: the prototype used to trust an X-User-Id header."""
-    headers = {"X-User-Id": "teacher-1"}
+    headers = {"X-User-Id": DEMO_TEACHER}
     assert client.get("/api/dashboard/children", headers=headers).status_code == 401
 
 
@@ -121,3 +121,4 @@ def test_tokens_are_independent(client):
     assert a != b
     assert client.get("/api/lessons", headers={"Authorization": f"Bearer {a}"}).status_code == 200
     assert client.get("/api/lessons", headers={"Authorization": f"Bearer {b}"}).status_code == 200
+

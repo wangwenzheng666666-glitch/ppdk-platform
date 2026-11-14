@@ -18,21 +18,33 @@ from typing import ClassVar, Sequence
 # --------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Choice:
-    """One selectable answer on the child's screen."""
+    """One selectable answer on the child's screen.
+
+    ``glyph`` is the picture on the button. Our learners cannot read, so a
+    choice that is only a word is not answerable; the glyph is what makes the
+    button meaningful.
+    """
 
     value: str
     label: str
+    glyph: str | None = None
     audio: str | None = None
     image: str | None = None
 
 
 @dataclass(frozen=True)
 class Item:
-    """One question/prompt presented to the child."""
+    """One question/prompt presented to the child.
+
+    ``visual`` is the stimulus the question is about — the apples to count, or
+    the picture of the word being asked about. Without it the question is only
+    words, which is exactly what a non-reading child cannot use.
+    """
 
     item_id: str
     prompt: str
     audio: str | None = None
+    visual: str | None = None
     choices: Sequence[Choice] = field(default_factory=tuple)
 
 

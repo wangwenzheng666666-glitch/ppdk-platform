@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Capture the offline-resilience evidence.
  *
  * Drives the running app through a real network outage using CDP network
@@ -162,8 +162,8 @@ async function main() {
        };
        const inputs = document.querySelectorAll('input');
        if (inputs.length < 2) return 'no-form';
-       setVal(inputs[0], ${JSON.stringify(process.env.TEACHER ?? 'teacher-1')});
-       setVal(inputs[1], ${JSON.stringify(process.env.PASSWORD ?? 'cikgu123')});
+       setVal(inputs[0], ${JSON.stringify(process.env.TEACHER ?? 'admin')});
+       setVal(inputs[1], ${JSON.stringify(process.env.PASSWORD ?? 'admin123')});
        return 'filled';
      })()`,
   )

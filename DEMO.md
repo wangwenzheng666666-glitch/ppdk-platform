@@ -40,7 +40,7 @@ marker only needs to see each quality attribute actually happen.
 
 **Do:**
 
-1. Tap the **cat** avatar ("Aiman") — child signs in with one tap, no typing.
+1. tap the **cat** avatar ("Adi") — child signs in with one tap, no typing.
    Point out the padlock **Teacher** button in the top-left corner: that is the
    only way in for staff.
 2. Tap **Count the apples**. The question is **spoken aloud** as it appears.
@@ -93,7 +93,7 @@ marker only needs to see each quality attribute actually happen.
 4. Answer it → badge shows **2 saved**.
 5. Set throttling back to **No throttling** / **Online**.
 6. Wait ~3 seconds — the badge turns to **Connected** and the count clears.
-7. Sign out → **Teacher sign in** → type `teacher-1` / `cikgu123` → sign in →
+7. Sign out → **Teacher sign in** → type `admin` / `admin123` → sign in →
    show the dashboard row.
 
 **Say:**
@@ -145,7 +145,7 @@ marker only needs to see each quality attribute actually happen.
 fetch('/api/dashboard/children')            // no token at all
   .then(r => console.log('no token      →', r.status))
 
-fetch('/api/dashboard/children', { headers: { 'X-User-Id': 'teacher-1' } })
+fetch('/api/dashboard/children', { headers: { 'X-User-Id': 'admin' } })
   .then(r => console.log('forged header →', r.status))
 ```
 

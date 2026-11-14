@@ -10,6 +10,8 @@ export interface LessonSummary {
 export interface Choice {
   value: string
   label: string
+  /** Big picture on the button; the label alone is unreadable to our learners. */
+  glyph: string | null
   audio: string | null
   image: string | null
 }
@@ -22,6 +24,8 @@ export interface Item {
   item_id: string
   prompt: string
   audio: string | null
+  /** The stimulus: the objects to count, or a picture of the word. */
+  visual: string | null
   choices: Choice[]
 }
 

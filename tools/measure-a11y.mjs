@@ -144,7 +144,7 @@ async function main() {
   await sleep(2200)
 
   const signIn = await evaluate(ws, MEASURE)
-  await clickByText(ws, 'Aiman')
+  await clickByText(ws, 'Adi')
   await sleep(1600)
   await clickByText(ws, 'Count the apples')
   await sleep(2000)

@@ -1,4 +1,8 @@
-"""Literacy activity: pick the first letter of a spoken word."""
+"""Literacy activity: hear the word, pick the letter it starts with.
+
+The word is also shown as a picture, so the item is answerable without
+reading: the child hears "Ball", sees a ball, and picks B.
+"""
 
 from __future__ import annotations
 
@@ -12,29 +16,32 @@ class LiteracyLesson(Lesson):
     title = "First letter"
     skill = "literacy"
 
-    # item_id, spoken word, correct letter, distractor letter
+    # item_id, spoken word, correct letter, distractor letter, picture
     _ITEMS = (
-        ("l-1", "Ball", "B", "D"),
-        ("l-2", "Cat", "C", "T"),
-        ("l-3", "Sun", "S", "N"),
-        ("l-4", "Moon", "M", "W"),
+        ("l-1", "Ball", "B", "D", "\u26BD"),
+        ("l-2", "Cat", "C", "T", "\U0001F431"),
+        ("l-3", "Sun", "S", "N", "\u2600\uFE0F"),
+        ("l-4", "Moon", "M", "W", "\U0001F319"),
     )
 
     def __init__(self) -> None:
-        self._answers = {iid: letter for iid, _, letter, _ in self._ITEMS}
+        self._answers = {iid: letter for iid, _, letter, _, _ in self._ITEMS}
 
     @property
     def item_count(self) -> int:
         return len(self._ITEMS)
 
     def item(self, index: int) -> Item:
-        iid, word, correct, other = self._ITEMS[index]
+        iid, word, correct, other, glyph = self._ITEMS[index]
         # letters are ordered so the correct one is not always first
         pair = sorted((correct, other)) if index % 2 == 0 else sorted((other, correct))
         return Item(
             item_id=iid,
             prompt=f"Which letter does \u201c{word}\u201d start with?",
             audio=f"{self.lesson_id}/{iid}.mp3",
+            visual=glyph,
+            # the letter shape *is* the answer, so it is drawn large rather than
+            # repeated as both a glyph and a label
             choices=tuple(Choice(value=c, label=c) for c in pair),
         )
 
