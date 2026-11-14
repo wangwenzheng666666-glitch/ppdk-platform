@@ -93,8 +93,10 @@ marker only needs to see each quality attribute actually happen.
 4. Answer it → badge shows **2 saved**.
 5. Set throttling back to **No throttling** / **Online**.
 6. Wait ~3 seconds — the badge turns to **Connected** and the count clears.
-7. Sign out → **Teacher sign in** → type `admin` / `admin123` → sign in →
-   show the dashboard row.
+7. Sign out → **Teacher sign in** → type `admin` / `admin123` → sign in.
+   Point out the completion column: Mei Ling shows `2 of 13 (15%)` and
+   `shapes 2/4 (50%)` — the two answers that were queued offline are already
+   counted, because the dashboard refreshes itself every five seconds.
 
 **Say:**
 

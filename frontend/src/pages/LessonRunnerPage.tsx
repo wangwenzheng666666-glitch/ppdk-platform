@@ -197,15 +197,39 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
     setIndex(item.index + 1)
   }
 
+  /**
+   * Step back one question.
+   *
+   * Answers already submitted stay recorded on the server; if the child
+   * re-answers, the newest answer replaces the earlier one, which is the same
+   * rule that governs a retry.
+   */
+  function prev() {
+    if (index === 0) return
+    audio.play('tap')
+    speech.cancel()
+    setIndex(index - 1)
+  }
+
   const locked =
     feedback !== null && (feedback.kind === 'correct' || feedback.kind === 'queued')
 
   return (
     <div className="screen">
       <div className="topbar">
-        <button onClick={onExit} aria-label="Leave this activity">
-          {'\u2190'} Back
-        </button>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          <button onClick={onExit} aria-label="Leave this activity">
+            {'\u2190'} Back
+          </button>
+          <button
+            onClick={prev}
+            disabled={index === 0 || busy}
+            aria-label="Previous question"
+            title="Previous question"
+          >
+            {'\u25C0'}
+          </button>
+        </div>
         <div className="progress-dots" aria-label="Progress">
           {Array.from({ length: item?.item_count ?? 0 }).map((_, i) => (
             <span

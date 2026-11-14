@@ -39,13 +39,22 @@ export interface AttemptOutcome {
   solved: boolean
 }
 
+export interface LessonProgress {
+  solved: number
+  total: number
+  attempted: number
+  percent: number
+}
+
 export interface ChildRow {
   child_id: string
   name: string
   avatar: string | null
   points: number
   solved_items: number
-  per_lesson: Record<string, { solved: number; attempted: number }>
+  total_items: number
+  percent: number
+  per_lesson: Record<string, LessonProgress>
 }
 
 export interface Me {

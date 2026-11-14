@@ -15,19 +15,21 @@ router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
 @router.get("/children")
 def children(user: User = Depends(require_teacher)) -> list[dict]:
-    """Every child account, with solved/total counters per lesson."""
+    """Every child account with completion against each activity's real size."""
     out = []
     for child in user_repo.list_children():
-        summary = progress_service.summary(child.user_id)
-        solved = sum(v["solved"] for v in summary.values())
+        per_lesson = progress_service.summary(child.user_id)
+        overall = progress_service.overall(child.user_id)
         out.append(
             {
                 "child_id": child.user_id,
                 "name": child.name,
                 "avatar": child.avatar,
                 "points": reward_service.total(child.user_id),
-                "solved_items": solved,
-                "per_lesson": summary,
+                "solved_items": overall["solved"],
+                "total_items": overall["total"],
+                "percent": overall["percent"],
+                "per_lesson": per_lesson,
             }
         )
     return out
@@ -39,10 +41,15 @@ def child_progress(child_id: str, user: User = Depends(require_teacher)) -> dict
     if child is None or child.role != "child":
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown child {child_id!r}")
     entries = progress_service.for_child(child_id)
+    overall = progress_service.overall(child_id)
     return {
         "child_id": child_id,
         "name": child.name,
         "points": reward_service.total(child_id),
+        "solved_items": overall["solved"],
+        "total_items": overall["total"],
+        "percent": overall["percent"],
+        "per_lesson": progress_service.summary(child_id),
         "items": [
             {
                 "lesson_id": e.lesson_id,

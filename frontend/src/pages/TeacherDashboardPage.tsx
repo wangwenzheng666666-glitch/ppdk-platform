@@ -7,25 +7,75 @@ interface Props {
   onExit: () => void
 }
 
+/** A completion bar that also states the numbers, never colour alone. */
+function Bar({ percent, label }: { percent: number; label: string }) {
+  const pct = Math.max(0, Math.min(100, percent))
+  return (
+    <div>
+      <div
+        style={{
+          height: 14,
+          borderRadius: 999,
+          background: '#e6e2d8',
+          overflow: 'hidden',
+          minWidth: 120,
+        }}
+        role="progressbar"
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={label}
+      >
+        <div
+          style={{
+            width: `${pct}%`,
+            height: '100%',
+            background: pct === 100 ? 'var(--success)' : 'var(--primary)',
+          }}
+        />
+      </div>
+      <span className="muted" style={{ fontSize: 15 }}>
+        {label}
+      </span>
+    </div>
+  )
+}
+
 export function TeacherDashboardPage({ client, onExit }: Props) {
   const [rows, setRows] = useState<ChildRow[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  async function refresh() {
+    setLoading(true)
+    try {
+      setRows(await client.dashboardChildren())
+      setError(null)
+    } catch {
+      setError('Only a teacher account can open the dashboard.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    client
-      .dashboardChildren()
-      .then(setRows)
-      .catch(() => setError('Only a teacher account can open the dashboard.'))
+    void refresh()
+    // progress arrives while the teacher is looking at this page
+    const id = window.setInterval(() => void refresh(), 5000)
+    return () => window.clearInterval(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [client])
 
   return (
     <div className="screen">
       <div className="topbar">
-        <button onClick={onExit}>← Back</button>
+        <button onClick={onExit}>{'\u2190'} Back</button>
         <h1 className="title" style={{ fontSize: 32 }}>
           Teacher dashboard
         </h1>
-        <span />
+        <button onClick={() => void refresh()} disabled={loading}>
+          {loading ? 'Refreshing…' : '\u21bb Refresh'}
+        </button>
       </div>
 
       {error && <div className="feedback wrong">{error}</div>}
@@ -37,29 +87,40 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
               <tr>
                 <th>Child</th>
                 <th>Points</th>
-                <th>Solved</th>
+                <th style={{ width: '30%' }}>Completion</th>
                 <th>Per activity</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.child_id}>
-                  <td style={{ fontWeight: 700 }}>{row.name}</td>
-                  <td className="mono">{row.points}</td>
-                  <td className="mono">{row.solved_items}</td>
-                  <td className="mono">
-                    {Object.entries(row.per_lesson).length === 0
-                      ? '—'
-                      : Object.entries(row.per_lesson)
-                          .map(([id, v]) => `${id} ${v.solved}/${v.attempted}`)
-                          .join(' · ')}
-                  </td>
-                </tr>
-              ))}
+              {rows.map((row) => {
+                const lessons = Object.entries(row.per_lesson)
+                return (
+                  <tr key={row.child_id}>
+                    <td style={{ fontWeight: 700 }}>{row.name}</td>
+                    <td className="mono">{row.points}</td>
+                    <td>
+                      <Bar
+                        percent={row.percent}
+                        label={`${row.solved_items} of ${row.total_items} (${row.percent}%)`}
+                      />
+                    </td>
+                    <td className="mono" style={{ fontSize: 16 }}>
+                      {lessons.length === 0
+                        ? '\u2014'
+                        : lessons
+                            .map(
+                              ([id, v]) =>
+                                `${id} ${v.solved}/${v.total} (${v.percent}%)`,
+                            )
+                            .join('  \u00b7  ')}
+                    </td>
+                  </tr>
+                )
+              })}
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={4} className="muted">
-                    No activity recorded yet.
+                    No children found.
                   </td>
                 </tr>
               )}
@@ -69,7 +130,10 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
       )}
 
       <p className="muted" style={{ marginTop: 'auto' }}>
-        Data comes from the backend database; this page is read-only in the prototype.
+        Completion counts the questions a child has answered correctly against
+        the number of questions in each activity. The page refreshes every five
+        seconds, so answers submitted on a tablet — including ones that were
+        queued offline — appear here without a reload.
       </p>
     </div>
   )

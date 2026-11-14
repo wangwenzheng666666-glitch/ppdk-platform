@@ -77,7 +77,9 @@ describe('screens render', () => {
     )
     expect(body).toContain('Teacher dashboard')
     expect(body).toContain('Points')
-    expect(body).toContain('Solved')
+    // completion is reported against each activity's real size, not just "solved"
+    expect(body).toContain('Completion')
+    expect(body).toContain('Per activity')
   })
 
   it('evidence panel exposes the latency budget', () => {

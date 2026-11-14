@@ -132,6 +132,57 @@ def test_teacher_can_reach_dashboard(client, teacher):
     assert all("points" in row for row in rows)
 
 
+def test_dashboard_reports_completion_against_the_activity_size(client, child, teacher):
+    """A teacher must see "1 of 5", not "1 of the 1 questions the child opened"."""
+    lesson = client.get("/api/lessons", headers=child).json()[0]
+    item = client.get(
+        f"/api/lessons/{lesson['lesson_id']}/items/0", headers=child
+    ).json()
+
+    # answer the first question correctly
+    correct = next(
+        c["value"]
+        for c in item["choices"]
+        if client.post(
+            "/api/attempts",
+            headers=child,
+            json={
+                "lesson_id": lesson["lesson_id"],
+                "item_id": item["item_id"],
+                "answer": c["value"],
+            },
+        ).json()["correct"]
+    )
+    assert correct  # the loop above stopped on the right answer
+
+    rows = client.get("/api/dashboard/children", headers=teacher).json()
+    row = next(r for r in rows if r["child_id"] == "child-1")
+
+    assert row["total_items"] == sum(
+        l["item_count"] for l in client.get("/api/lessons", headers=child).json()
+    )
+    assert row["solved_items"] >= 1
+    assert 0 <= row["percent"] <= 100
+
+    lesson_row = row["per_lesson"][lesson["lesson_id"]]
+    assert lesson_row["total"] == lesson["item_count"]
+    assert lesson_row["solved"] >= 1
+    assert lesson_row["percent"] == round(
+        lesson_row["solved"] / lesson_row["total"] * 100
+    )
+
+
+def test_dashboard_lists_every_lesson_even_with_no_progress(client, teacher):
+    rows = client.get("/api/dashboard/children", headers=teacher).json()
+    fresh = next(r for r in rows if r["child_id"] == "child-2")
+    lessons = client.get("/api/lessons", headers=teacher).json()
+    assert set(fresh["per_lesson"]) == {l["lesson_id"] for l in lessons}
+    for entry in fresh["per_lesson"].values():
+        assert entry["solved"] == 0
+        assert entry["total"] > 0
+        assert entry["percent"] == 0
+
+
 def test_teacher_cannot_submit_answers(client, teacher):
     r = client.post(
         "/api/attempts",

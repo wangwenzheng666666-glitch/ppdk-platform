@@ -1,8 +1,13 @@
-"""Progress service: applies the assignment rule that a retry replaces the
-earlier answer and that success is only recorded after a correct answer."""
+"""Progress service.
+
+Applies the Assignment 1 rules (a retry replaces the earlier answer, success is
+only recorded after a correct answer) and turns raw per-item rows into the
+completion numbers a teacher actually needs.
+"""
 
 from __future__ import annotations
 
+from ..core import registry
 from ..models.entities import ProgressEntry
 from ..repositories import progress_repo
 
@@ -23,11 +28,39 @@ def for_child(child_id: str) -> list[ProgressEntry]:
 
 
 def summary(child_id: str) -> dict[str, dict[str, int]]:
-    """Per-lesson solved/total counters for the dashboard."""
-    out: dict[str, dict[str, int]] = {}
+    """Per-lesson completion against the activity's real size.
+
+    ``total`` matters: the teacher needs "2 of 4 questions", not "2 of the 2
+    questions the child happened to open again".
+    """
+    counts: dict[str, dict[str, int]] = {}
     for entry in for_child(child_id):
-        bucket = out.setdefault(entry.lesson_id, {"solved": 0, "attempted": 0})
+        bucket = counts.setdefault(entry.lesson_id, {"solved": 0, "attempted": 0})
         bucket["attempted"] += 1
         if entry.solved:
             bucket["solved"] += 1
+
+    out: dict[str, dict[str, int]] = {}
+    for lesson in registry.all_lessons():
+        got = counts.get(lesson.lesson_id, {"solved": 0, "attempted": 0})
+        total = lesson.item_count
+        solved = min(got["solved"], total)
+        out[lesson.lesson_id] = {
+            "solved": solved,
+            "total": total,
+            "attempted": got["attempted"],
+            "percent": round(solved / total * 100) if total else 0,
+        }
     return out
+
+
+def overall(child_id: str) -> dict[str, int]:
+    """Whole-child completion across every activity."""
+    per_lesson = summary(child_id)
+    solved = sum(v["solved"] for v in per_lesson.values())
+    total = sum(v["total"] for v in per_lesson.values())
+    return {
+        "solved": solved,
+        "total": total,
+        "percent": round(solved / total * 100) if total else 0,
+    }
