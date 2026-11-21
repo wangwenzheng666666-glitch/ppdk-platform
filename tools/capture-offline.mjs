@@ -171,7 +171,9 @@ async function main() {
   await sleep(500)
   console.log('submit:', await clickByText(ws, 'Sign in'))
   await sleep(2200)
-  await shot(ws, '12-teacher-sees-synced-progress', true)
+// viewport only: the document embeds this shot, and a full-page capture of the
+// taller dashboard pushes the submission past its two-page limit
+await shot(ws, '12-teacher-sees-synced-progress')
 
   ws.close()
   console.log('done')

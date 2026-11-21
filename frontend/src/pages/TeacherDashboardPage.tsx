@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ApiClient } from '../api/client'
 import type { ChildRow, LessonSummary, SummaryReport } from '../api/types'
+import { avatarSrc } from '../avatar'
 
 interface Props {
   client: ApiClient
@@ -190,7 +191,15 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
           <tbody>
             {rows.map((row) => (
               <tr key={row.child_id}>
-                <td style={{ fontWeight: 700 }}>{row.name}</td>
+                <td style={{ fontWeight: 700 }}>
+                  {(() => {
+                    const src = avatarSrc(row.avatar)
+                    return src ? (
+                      <img className="avatar-mini" src={src} alt="" width={44} height={44} />
+                    ) : null
+                  })()}
+                  {row.name}
+                </td>
                 <td className="mono">{row.points}</td>
                 <td>
                   <Bar
@@ -338,6 +347,13 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
               {report.assignments.map((a) => (
                 <tr key={a.assignment_id}>
                   <td style={{ fontWeight: 600 }}>
+                    {(() => {
+                      const child = rows.find((r) => r.child_id === a.child_id)
+                      const src = avatarSrc(child?.avatar)
+                      return src ? (
+                        <img className="avatar-mini" src={src} alt="" width={44} height={44} />
+                      ) : null
+                    })()}
                     {rows.find((r) => r.child_id === a.child_id)?.name ?? a.child_id}
                   </td>
                   <td>{a.lesson_title}</td>

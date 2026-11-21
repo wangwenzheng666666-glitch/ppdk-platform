@@ -27,18 +27,26 @@ button in the **top-left corner**.
 
 | Account | Role | Sign-in | Credential |
 |---|---|---|---|
-| Adi 🐱 | child | tap the cat picture | none — avatar only |
-| Mei Ling 🐰 | child | tap the rabbit picture | none — avatar only |
-| Farah 🐻 | child | tap the bear picture | none — avatar only |
-| Daniel 🦊 | child | tap the fox picture | none — avatar only |
-| Kavitha 🦉 | child | tap the owl picture | none — avatar only |
-| Zhi Hao 🐢 | child | tap the turtle picture | none — avatar only |
+| Adi | child | tap his picture | none — photo only |
+| Mei Ling | child | tap her picture | none — photo only |
+| Farah | child | tap her picture | none — photo only |
+| Daniel | child | tap his picture | none — photo only |
+| Kavitha | child | tap her picture | none — photo only |
+| Zhi Hao | child | tap his picture | none — photo only |
 | Cikgu Nurul | teacher | 🔒 **Teacher** (top-left) | **`admin` / `admin123`** |
 
-Children sign in by tapping a picture because they cannot type. Teachers type an
-account name and password, because the teacher view reaches other children's
-data. Both paths end in a **server-issued session token**; the client never
-asserts who it is.
+Children sign in by tapping their photograph because they cannot read or type.
+Teachers type an account name and password, because the teacher view reaches
+other children's data. Both paths end in a **server-issued session token**; the
+client never asserts who it is.
+
+> **About the photographs.** They are stock portraits — Pexels License and CC0 —
+> bundled in `frontend/public/avatars/` and credited in
+> [`avatars/CREDITS.md`](frontend/public/avatars/CREDITS.md). The people in them
+> are **not** the people the accounts describe; a real deployment would use
+> photographs supplied by the school with the consent of each family. They are
+> committed as files rather than loaded from a CDN because one of the
+> demonstrated quality attributes is offline resilience.
 
 > The teacher credential is seeded for the demo only. A real deployment would
 > provision accounts out of band and never ship a default password.

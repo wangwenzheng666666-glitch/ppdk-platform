@@ -139,16 +139,18 @@ def seed_demo_users() -> None:
     every avatar is distinct so a non-reading child can recognise their own.
     """
     teacher_hash = hash_password(DEMO_TEACHER_PASSWORD)
+    # the avatar column holds the file stem in frontend/public/avatars/
     children = [
-        ("child-1", "Adi", "avatar-cat"),
-        ("child-2", "Mei Ling", "avatar-rabbit"),
-        ("child-3", "Farah", "avatar-bear"),
-        ("child-4", "Daniel", "avatar-fox"),
-        ("child-5", "Kavitha", "avatar-owl"),
-        ("child-6", "Zhi Hao", "avatar-turtle"),
+        ("child-1", "Adi", "child-1"),
+        ("child-2", "Mei Ling", "child-2"),
+        ("child-3", "Farah", "child-3"),
+        ("child-4", "Daniel", "child-4"),
+        ("child-5", "Kavitha", "child-5"),
+        ("child-6", "Zhi Hao", "child-6"),
     ]
     rows = [(uid, name, "child", avatar, None) for uid, name, avatar in children]
-    rows.append((DEMO_TEACHER_USERNAME, "Cikgu Nurul", "teacher", None, teacher_hash))
+    rows.append((DEMO_TEACHER_USERNAME, "Cikgu Nurul", "teacher", "teacher",
+                 teacher_hash))
 
     with connect() as conn:
         conn.executemany(
@@ -168,4 +170,14 @@ def seed_demo_users() -> None:
         # the first child was renamed in review
         conn.execute(
             "UPDATE users SET name = 'Adi' WHERE user_id = 'child-1'"
+        )
+        # avatars used to be emoji keys; point existing rows at the photographs
+        for uid, _name, avatar in children:
+            conn.execute(
+                "UPDATE users SET avatar = ? WHERE user_id = ?",
+                (avatar, uid),
+            )
+        conn.execute(
+            "UPDATE users SET avatar = 'teacher' WHERE user_id = ?",
+            (DEMO_TEACHER_USERNAME,),
         )

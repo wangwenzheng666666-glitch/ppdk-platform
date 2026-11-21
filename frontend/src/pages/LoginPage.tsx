@@ -3,6 +3,7 @@ import { ApiError, type ApiClient } from '../api/client'
 import type { SessionPayload } from '../api/types'
 import { audio } from '../audio/audioEngine'
 import type { Session } from '../state/session'
+import { avatarSrc } from '../avatar'
 
 interface AvatarRow {
   user_id: string
@@ -13,15 +14,6 @@ interface AvatarRow {
 interface Props {
   client: ApiClient
   onSignIn: (session: Session) => void
-}
-
-const AVATAR_GLYPH: Record<string, string> = {
-  'avatar-cat': '🐱',
-  'avatar-rabbit': '🐰',
-  'avatar-bear': '🐻',
-  'avatar-fox': '🦊',
-  'avatar-owl': '🦉',
-  'avatar-turtle': '🐢',
 }
 
 function toSession(payload: SessionPayload): Session {
@@ -174,20 +166,34 @@ export function LoginPage({ client, onSignIn }: Props) {
       )}
 
       <div className="avatar-grid">
-        {avatars.map((row) => (
-          <button
-            key={row.user_id}
-            className="avatar-card"
-            onClick={() => void pick(row)}
-            aria-label={`Sign in as ${row.name}`}
-          >
-            <span className="avatar-glyph" aria-hidden="true">
-              {AVATAR_GLYPH[row.avatar ?? ''] ?? '🙂'}
-            </span>
-            <span className="avatar-name">{row.name}</span>
-            <span className="avatar-hint">Tap your picture</span>
-          </button>
-        ))}
+        {avatars.map((row) => {
+          const src = avatarSrc(row.avatar)
+          return (
+            <button
+              key={row.user_id}
+              className="avatar-card"
+              onClick={() => void pick(row)}
+              aria-label={`Sign in as ${row.name}`}
+            >
+              {src ? (
+                <img
+                  className="avatar-photo"
+                  src={src}
+                  alt=""
+                  width={200}
+                  height={200}
+                  draggable={false}
+                />
+              ) : (
+                <span className="avatar-glyph" aria-hidden="true">
+                  {'\u{1F642}'}
+                </span>
+              )}
+              <span className="avatar-name">{row.name}</span>
+              <span className="avatar-hint">Tap your picture</span>
+            </button>
+          )
+        })}
       </div>
     </div>
   )

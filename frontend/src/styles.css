@@ -237,6 +237,33 @@ button:disabled {
   filter: drop-shadow(0 4px 6px rgba(18, 24, 31, 0.12));
 }
 
+.avatar-photo {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--border-strong), 0 8px 18px -6px rgba(18, 24, 31, 0.35);
+  background: var(--surface-sunken);
+}
+
+.avatar-card:hover:not(:disabled) .avatar-photo {
+  box-shadow: 0 0 0 3px var(--primary), 0 10px 22px -6px rgba(18, 24, 31, 0.4);
+}
+
+/* small round portrait used in the teacher table */
+.avatar-mini {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
+  vertical-align: middle;
+  margin-right: 10px;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
 .avatar-name {
   font-size: 26px;
   font-weight: 800;
