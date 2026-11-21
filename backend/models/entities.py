@@ -36,6 +36,30 @@ class RewardEntry:
 
 
 @dataclass(frozen=True)
+class Assignment:
+    """A task a teacher has set for one child."""
+
+    assignment_id: str
+    child_id: str
+    lesson_id: str
+    assigned_by: str
+    assigned_at: str
+    note: str | None = None
+
+
+@dataclass(frozen=True)
+class RewardEvent:
+    """One manual adjustment made by a teacher."""
+
+    event_id: str
+    child_id: str
+    points: int
+    reason: str
+    awarded_by: str
+    awarded_at: str
+
+
+@dataclass(frozen=True)
 class AttemptOutcome:
     """What the API returns after one submitted answer."""
 

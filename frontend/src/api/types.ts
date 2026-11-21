@@ -46,6 +46,29 @@ export interface LessonProgress {
   percent: number
 }
 
+export type AssignmentStatus = 'not_started' | 'in_progress' | 'completed'
+
+export interface Assignment {
+  assignment_id: string
+  child_id: string
+  lesson_id: string
+  lesson_title: string
+  assigned_by: string
+  assigned_at: string
+  note: string | null
+  solved: number
+  total: number
+  percent: number
+  status: AssignmentStatus
+}
+
+export interface RewardEventView {
+  points: number
+  reason: string
+  awarded_by: string
+  awarded_at: string
+}
+
 export interface ChildRow {
   child_id: string
   name: string
@@ -55,6 +78,40 @@ export interface ChildRow {
   total_items: number
   percent: number
   per_lesson: Record<string, LessonProgress>
+  assigned_count: number
+  assigned_completed: number
+}
+
+export interface SummaryReport {
+  children: ChildRow[]
+  assignments: Assignment[]
+  totals: {
+    children: number
+    assignments: number
+    completed_assignments: number
+    points_awarded: number
+  }
+  recent_rewards: Array<RewardEventView & { child_id: string }>
+}
+
+export interface ChildReport {
+  child_id: string
+  name: string
+  points: number
+  solved_items: number
+  total_items: number
+  percent: number
+  per_lesson: Record<string, LessonProgress>
+  assignments: Assignment[]
+  recent_items: Array<{
+    lesson_id: string
+    item_id: string
+    attempts: number
+    solved: boolean
+    final_answer: string | null
+    updated_at: string
+  }>
+  reward_history: RewardEventView[]
 }
 
 export interface Me {

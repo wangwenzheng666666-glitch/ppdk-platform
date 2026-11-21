@@ -10,12 +10,15 @@
 
 import { OfflineQueue, createDefaultQueue, type FlushReport } from './offlineQueue'
 import type {
+  Assignment,
   AttemptOutcome,
+  ChildReport,
   ChildRow,
   Item,
   LessonSummary,
   Me,
   SessionPayload,
+  SummaryReport,
 } from './types'
 
 export type SubmitResult =
@@ -122,6 +125,54 @@ export class ApiClient {
 
   dashboardChildren(): Promise<ChildRow[]> {
     return this.request<ChildRow[]>('/api/dashboard/children')
+  }
+
+  // ------------------------------------------------- child-side tasks
+  /** The tasks a teacher has set for the signed-in child. */
+  myAssignments(): Promise<Assignment[]> {
+    return this.request<Assignment[]>('/api/assignments/mine')
+  }
+
+  // ------------------------------------------------- teacher: assignments
+  allAssignments(): Promise<Assignment[]> {
+    return this.request<Assignment[]>('/api/dashboard/assignments')
+  }
+
+  assignTask(childId: string, lessonId: string, note?: string): Promise<Assignment> {
+    return this.request<Assignment>('/api/dashboard/assignments', {
+      method: 'POST',
+      body: JSON.stringify({ child_id: childId, lesson_id: lessonId, note: note ?? null }),
+    })
+  }
+
+  async unassignTask(childId: string, lessonId: string): Promise<void> {
+    await this.request<void>(
+      `/api/dashboard/assignments/${encodeURIComponent(childId)}/${encodeURIComponent(lessonId)}`,
+      { method: 'DELETE' },
+    )
+  }
+
+  // ------------------------------------------------- teacher: rewards
+  awardReward(childId: string, points: number, reason: string): Promise<{
+    child_id: string
+    points_awarded: number
+    reward_total: number
+  }> {
+    return this.request('/api/dashboard/rewards', {
+      method: 'POST',
+      body: JSON.stringify({ child_id: childId, points, reason }),
+    })
+  }
+
+  // ------------------------------------------------- teacher: reports
+  summaryReport(): Promise<SummaryReport> {
+    return this.request<SummaryReport>('/api/dashboard/reports')
+  }
+
+  childReport(childId: string): Promise<ChildReport> {
+    return this.request<ChildReport>(
+      `/api/dashboard/children/${encodeURIComponent(childId)}/report`,
+    )
   }
 
   // ------------------------------------------------------------- writing

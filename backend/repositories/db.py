@@ -49,6 +49,28 @@ CREATE TABLE IF NOT EXISTS rewards (
     points     INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL
 );
+
+-- Assignment 1: "Database persists accounts, activities, assignments, latest
+-- final results, successful progress and reward information."
+CREATE TABLE IF NOT EXISTS assignments (
+    assignment_id TEXT PRIMARY KEY,
+    child_id      TEXT NOT NULL,
+    lesson_id     TEXT NOT NULL,
+    assigned_by   TEXT NOT NULL,
+    assigned_at   TEXT NOT NULL,
+    note          TEXT,
+    UNIQUE (child_id, lesson_id)
+);
+
+-- manual adjustments made by a teacher; automatic points are derived from progress
+CREATE TABLE IF NOT EXISTS reward_events (
+    event_id   TEXT PRIMARY KEY,
+    child_id   TEXT NOT NULL,
+    points     INTEGER NOT NULL,
+    reason     TEXT NOT NULL,
+    awarded_by TEXT NOT NULL,
+    awarded_at TEXT NOT NULL
+);
 """
 
 # Demo credential. Documented in the README; a real deployment would provision

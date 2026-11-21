@@ -1,72 +1,43 @@
-"""Teacher-facing dashboard endpoints (role protected)."""
+"""Teacher-facing endpoints: dashboard, assignments, rewards and reports.
+
+The rules live in ``services.dashboard_service`` (Assignment 1 calls it the
+Dashboard Service); this module only validates input, checks the role and
+shapes the response.
+"""
 
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
 
 from ..auth import current_user, require_teacher
 from ..core import registry
 from ..models.entities import User
-from ..repositories import user_repo
-from ..services import progress_service, reward_service
+from ..services import dashboard_service, reward_service
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
 
+class AssignIn(BaseModel):
+    child_id: str = Field(min_length=1)
+    lesson_id: str = Field(min_length=1)
+    note: str | None = Field(default=None, max_length=120)
+
+
+class RewardIn(BaseModel):
+    child_id: str = Field(min_length=1)
+    points: int = Field(ge=-100, le=100)
+    reason: str = Field(min_length=1, max_length=120)
+
+
+# ------------------------------------------------------------------ overview
 @router.get("/children")
 def children(user: User = Depends(require_teacher)) -> list[dict]:
-    """Every child account with completion against each activity's real size."""
-    out = []
-    for child in user_repo.list_children():
-        per_lesson = progress_service.summary(child.user_id)
-        overall = progress_service.overall(child.user_id)
-        out.append(
-            {
-                "child_id": child.user_id,
-                "name": child.name,
-                "avatar": child.avatar,
-                "points": reward_service.total(child.user_id),
-                "solved_items": overall["solved"],
-                "total_items": overall["total"],
-                "percent": overall["percent"],
-                "per_lesson": per_lesson,
-            }
-        )
-    return out
-
-
-@router.get("/children/{child_id}/progress")
-def child_progress(child_id: str, user: User = Depends(require_teacher)) -> dict:
-    child = user_repo.get(child_id)
-    if child is None or child.role != "child":
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown child {child_id!r}")
-    entries = progress_service.for_child(child_id)
-    overall = progress_service.overall(child_id)
-    return {
-        "child_id": child_id,
-        "name": child.name,
-        "points": reward_service.total(child_id),
-        "solved_items": overall["solved"],
-        "total_items": overall["total"],
-        "percent": overall["percent"],
-        "per_lesson": progress_service.summary(child_id),
-        "items": [
-            {
-                "lesson_id": e.lesson_id,
-                "item_id": e.item_id,
-                "attempts": e.attempts,
-                "solved": e.solved,
-                "final_answer": e.final_answer,
-                "updated_at": e.updated_at,
-            }
-            for e in entries
-        ],
-    }
+    return dashboard_service.children_overview()
 
 
 @router.get("/me")
 def me(user: User = Depends(current_user)) -> dict:
-    """Who am I, plus my own reward total (works for a child too)."""
     return {
         "user_id": user.user_id,
         "name": user.name,
@@ -79,10 +50,88 @@ def me(user: User = Depends(current_user)) -> dict:
 def lesson_catalogue(user: User = Depends(require_teacher)) -> list[dict]:
     return [
         {
-            "lesson_id": l.lesson_id,
-            "title": l.title,
-            "skill": l.skill,
-            "item_count": l.item_count,
+            "lesson_id": lesson.lesson_id,
+            "title": lesson.title,
+            "skill": lesson.skill,
+            "item_count": lesson.item_count,
         }
-        for l in registry.all_lessons()
+        for lesson in registry.all_lessons()
     ]
+
+
+# ---------------------------------------------------------------- assignments
+@router.get("/assignments")
+def all_assignments(user: User = Depends(require_teacher)) -> list[dict]:
+    return dashboard_service.summary_report()["assignments"]
+
+
+@router.post("/assignments", status_code=status.HTTP_201_CREATED)
+def create_assignment(body: AssignIn, user: User = Depends(require_teacher)) -> dict:
+    try:
+        return dashboard_service.assign(
+            body.child_id, body.lesson_id, user.user_id, body.note
+        )
+    except dashboard_service.UnknownChild:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown child {body.child_id!r}")
+    except dashboard_service.UnknownLesson:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown lesson {body.lesson_id!r}")
+
+
+@router.delete("/assignments/{child_id}/{lesson_id}",
+               status_code=status.HTTP_204_NO_CONTENT)
+def delete_assignment(child_id: str, lesson_id: str,
+                      user: User = Depends(require_teacher)) -> None:
+    try:
+        removed = dashboard_service.unassign(child_id, lesson_id)
+    except dashboard_service.UnknownChild:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown child {child_id!r}")
+    if not removed:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "assignment does not exist")
+
+
+# -------------------------------------------------------------------- rewards
+@router.post("/rewards", status_code=status.HTTP_201_CREATED)
+def award_reward(body: RewardIn, user: User = Depends(require_teacher)) -> dict:
+    if body.points == 0:
+        raise HTTPException(
+            422, "points must not be zero"
+        )
+    try:
+        return dashboard_service.award_bonus(
+            body.child_id, body.points, body.reason, user.user_id
+        )
+    except dashboard_service.UnknownChild:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown child {body.child_id!r}")
+
+
+# -------------------------------------------------------------------- reports
+@router.get("/reports")
+def summary_report(user: User = Depends(require_teacher)) -> dict:
+    return dashboard_service.summary_report()
+
+
+@router.get("/children/{child_id}/report")
+def child_report(child_id: str, user: User = Depends(require_teacher)) -> dict:
+    try:
+        return dashboard_service.report(child_id)
+    except dashboard_service.UnknownChild:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown child {child_id!r}")
+
+
+@router.get("/children/{child_id}/progress")
+def child_progress(child_id: str, user: User = Depends(require_teacher)) -> dict:
+    """Kept for the earlier shape: per-item rows plus the summary."""
+    try:
+        data = dashboard_service.report(child_id)
+    except dashboard_service.UnknownChild:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown child {child_id!r}")
+    return {
+        "child_id": data["child_id"],
+        "name": data["name"],
+        "points": data["points"],
+        "solved_items": data["solved_items"],
+        "total_items": data["total_items"],
+        "percent": data["percent"],
+        "per_lesson": data["per_lesson"],
+        "items": data["recent_items"],
+    }

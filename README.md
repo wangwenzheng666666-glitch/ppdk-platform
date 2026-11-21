@@ -159,6 +159,55 @@ SQLAlchemy, which is why the activity rules are testable without a server.
 
 ---
 
+## Assignment 1 traceability
+
+Everything the Assignment 1 report promises is implemented; this table is how
+to check that claim quickly.
+
+### Table 2 — logical modules → code
+
+| A1 module | Implementation |
+|---|---|
+| Login UI · Activity UI · Dashboard UI | `frontend/src/pages/` — `LoginPage`, `LessonRunnerPage`, `TeacherDashboardPage` (+ `ChildHomePage`) |
+| Auth | `backend/auth/` (+ `repositories/session_repo.py`) |
+| **Dashboard Service** | `backend/services/dashboard_service.py` |
+| **Activity Engine** | `backend/services/attempt_service.py` + `backend/core/pipeline/` |
+| **Progress Tracker** | `backend/services/progress_service.py` |
+| **Reward System** | `backend/services/reward_service.py` (+ `repositories/reward_event_repo.py`) |
+| Database | `backend/repositories/` + `backend/models/` |
+
+### Table 5 / Figure 1 — features and use cases
+
+| A1 feature / use case | Implemented | Where | Tests |
+|---|---|---|---|
+| Login with avatar | ✅ | `api/login.py` `POST /login/child` | `test_auth.py` |
+| Login with account & password | ✅ | `api/login.py` `POST /login/teacher` | `test_auth.py` |
+| **Assign & track task** | ✅ | `dashboard_service.assign` / `assignments_for_child`; `POST /dashboard/assignments`; teacher **SET A TASK** form; child **YOUR TASKS** list | `test_dashboard.py` |
+| Complete task | ✅ | `api/attempts.py` + `attempt_service` | `test_api.py` |
+| View progress | ✅ | `progress_service.summary/overall`; progress dots for the child, completion bars for the teacher | `test_dashboard.py` |
+| **Manage reward** | ✅ | `dashboard_service.award_bonus` / `reward_history`; teacher **GIVE A REWARD** form | `test_dashboard.py` |
+| Earn reward | ✅ | automatic points on a solved item, never twice | `test_api.py` |
+| **View reports** | ✅ | `dashboard_service.report` / `summary_report`; teacher **REPORTS** section | `test_dashboard.py` |
+
+The database stores what Table 2 says it must: accounts, activities, **task
+assignments**, latest final results, successful progress and rewards.
+
+### Where the implementation refines Figure 5
+
+Figure 5 draws `core/` with only `contracts` and `lessons`. The code also has:
+
+| Addition | Why |
+|---|---|
+| `core/registry/` | A1's own Figure 5 note says *"registration or configuration may still need updating when a new activity is added"* — this is that registration, kept inside `core` so no outer layer is involved |
+| `core/pipeline/` | the grading step, split out of `contracts` so the pure rule can be tested without a lesson instance |
+| `repositories/session_repo.py`, `assignment_repo.py`, `reward_event_repo.py` | sessions, assignments and reward adjustments are persistence concerns; the layered dependency rule is unchanged |
+
+Two deliberate, documented gaps remain: the teacher dashboard is read-only for
+*editing* an activity's content, and there is no password reset or account
+management. Both are stated under "Known limitations".
+
+---
+
 ## 3. The four quality attributes and their evidence
 
 ### 3.1 Usability / Accessibility

@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api import attempts, dashboard, lessons, login
+from .api import assignments, attempts, dashboard, lessons, login
 from .core import registry
 from .repositories import db
 from .services.attempt_service import MAX_RETRIES
@@ -44,6 +44,7 @@ app.include_router(lessons.router)
 app.include_router(attempts.router)
 app.include_router(dashboard.router)
 app.include_router(login.router)
+app.include_router(assignments.router)
 
 
 @app.get("/api/health")
