@@ -173,20 +173,19 @@ export function LoginPage({ client, onSignIn }: Props) {
         </div>
       )}
 
-      <div className="lesson-grid">
+      <div className="avatar-grid">
         {avatars.map((row) => (
           <button
             key={row.user_id}
-            className="lesson-card"
+            className="avatar-card"
             onClick={() => void pick(row)}
             aria-label={`Sign in as ${row.name}`}
-            style={{ minHeight: 200, alignItems: 'center', textAlign: 'center' }}
           >
-            <span style={{ fontSize: 56, lineHeight: 1 }} aria-hidden="true">
+            <span className="avatar-glyph" aria-hidden="true">
               {AVATAR_GLYPH[row.avatar ?? ''] ?? '🙂'}
             </span>
-            <span className="name">{row.name}</span>
-            <span className="skill">Tap your picture</span>
+            <span className="avatar-name">{row.name}</span>
+            <span className="avatar-hint">Tap your picture</span>
           </button>
         ))}
       </div>

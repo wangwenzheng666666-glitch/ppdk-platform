@@ -1,0 +1,205 @@
+{
+  "signIn": {
+    "viewport": {
+      "w": 1280,
+      "h": 900
+    },
+    "buttonCount": 7,
+    "buttons": [
+      {
+        "label": "🔒 Teacher",
+        "w": 129,
+        "h": 64,
+        "visible": true
+      },
+      {
+        "label": "🐱AdiTap your picture",
+        "w": 320,
+        "h": 220,
+        "visible": true
+      },
+      {
+        "label": "🦊DanielTap your picture",
+        "w": 320,
+        "h": 220,
+        "visible": true
+      },
+      {
+        "label": "🐻FarahTap your picture",
+        "w": 320,
+        "h": 220,
+        "visible": true
+      },
+      {
+        "label": "🦉KavithaTap your picture",
+        "w": 320,
+        "h": 220,
+        "visible": true
+      },
+      {
+        "label": "🐰Mei LingTap your picture",
+        "w": 320,
+        "h": 220,
+        "visible": true
+      },
+      {
+        "label": "🐢Zhi HaoTap your picture",
+        "w": 320,
+        "h": 220,
+        "visible": true
+      }
+    ],
+    "smallestTarget": 64,
+    "texts": [
+      {
+        "what": "title",
+        "ratio": 17.55,
+        "size": 40
+      },
+      {
+        "what": "subtitle",
+        "ratio": 8.16,
+        "size": 19
+      }
+    ]
+  },
+  "activity": {
+    "viewport": {
+      "w": 1280,
+      "h": 900
+    },
+    "buttonCount": 7,
+    "buttons": [
+      {
+        "label": "Sign out",
+        "w": 91,
+        "h": 44,
+        "visible": true
+      },
+      {
+        "label": "reset measurements",
+        "w": 167,
+        "h": 44,
+        "visible": true
+      },
+      {
+        "label": "◀",
+        "w": 112,
+        "h": 112,
+        "visible": true
+      },
+      {
+        "label": "🔊",
+        "w": 112,
+        "h": 112,
+        "visible": true
+      },
+      {
+        "label": "← Back",
+        "w": 118,
+        "h": 112,
+        "visible": true
+      },
+      {
+        "label": "2",
+        "w": 586,
+        "h": 168,
+        "visible": true
+      },
+      {
+        "label": "3",
+        "w": 586,
+        "h": 168,
+        "visible": true
+      }
+    ],
+    "smallestTarget": 44,
+    "texts": [
+      {
+        "what": "badge",
+        "ratio": 17.85,
+        "size": 16
+      },
+      {
+        "what": "prompt",
+        "ratio": 17.55,
+        "size": 46
+      }
+    ]
+  },
+  "withFeedback": {
+    "viewport": {
+      "w": 1280,
+      "h": 900
+    },
+    "buttonCount": 8,
+    "buttons": [
+      {
+        "label": "Sign out",
+        "w": 91,
+        "h": 44,
+        "visible": true
+      },
+      {
+        "label": "reset measurements",
+        "w": 167,
+        "h": 44,
+        "visible": true
+      },
+      {
+        "label": "◀",
+        "w": 112,
+        "h": 112,
+        "visible": true
+      },
+      {
+        "label": "🔊",
+        "w": 112,
+        "h": 112,
+        "visible": true
+      },
+      {
+        "label": "← Back",
+        "w": 118,
+        "h": 112,
+        "visible": true
+      },
+      {
+        "label": "Next →",
+        "w": 280,
+        "h": 112,
+        "visible": true
+      },
+      {
+        "label": "2",
+        "w": 586,
+        "h": 168,
+        "visible": true
+      },
+      {
+        "label": "3",
+        "w": 586,
+        "h": 168,
+        "visible": true
+      }
+    ],
+    "smallestTarget": 44,
+    "texts": [
+      {
+        "what": "badge",
+        "ratio": 17.85,
+        "size": 16
+      },
+      {
+        "what": "prompt",
+        "ratio": 17.55,
+        "size": 46
+      },
+      {
+        "what": "feedback",
+        "ratio": 7.03,
+        "size": 22
+      }
+    ]
+  }
+}

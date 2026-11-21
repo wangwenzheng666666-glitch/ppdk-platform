@@ -45,6 +45,33 @@ describe('touch targets', () => {
     expect(height).toBeGreaterThan(cssVar('target'))
   })
 
+  /**
+   * A selector-specific rule can quietly shrink a control below the baseline,
+   * which is what happened to the speaker button during a redesign. Any
+   * `min-height`/`min-width` in this stylesheet that applies to buttons must
+   * therefore stay at or above the WCAG floor of 44 px, and child-facing
+   * controls must stay at or above the app's own 96 px floor.
+   */
+  it('no rule shrinks a control below the WCAG floor', () => {
+    const offenders: string[] = []
+    for (const match of css.matchAll(/min-(?:height|width):\s*(\d+)px/g)) {
+      if (Number(match[1]) < 44) offenders.push(match[0])
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('the speaker button is a full-size target for a child', () => {
+    const speaker = blockOf('.prompt-row button')
+    // accepts either a literal size or var(--target)
+    const size = (prop: 'height' | 'width'): number => {
+      const m = new RegExp(`min-${prop}:\\s*(?:(\\d+)px|var\\(--target\\))`).exec(speaker)
+      if (!m) throw new Error(`min-${prop} not found on .prompt-row button`)
+      return m[1] ? Number(m[1]) : cssVar('target')
+    }
+    expect(size('height')).toBeGreaterThanOrEqual(96)
+    expect(size('width')).toBeGreaterThanOrEqual(96)
+  })
+
   it('removes the 300 ms double-tap delay on touch devices', () => {
     expect(css).toMatch(/touch-action:\s*manipulation/)
   })

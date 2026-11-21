@@ -1,30 +1,52 @@
-/* PPDK Learning — visual design for children with special needs.
+/* PPDK Learning — visual design
  *
- * Rules that matter for the accessibility attribute:
- *  - every interactive target is at least 112px tall (guidance is 44-48px for
- *    adults; children with motor differences need far more)
- *  - no colour-only signals: state is also shown by icon and text
- *  - touch-action: manipulation removes the 300ms double-tap delay, which is
- *    also what keeps feedback inside the 100ms budget
+ * Constraints that are not negotiable (they are asserted in tests):
+ *  - every interactive target is at least 112px; answer buttons at least 150px
+ *  - the palette below is WCAG AA/AAA verified in a11y/contrast.test.ts
+ *  - touch-action: manipulation removes the 300ms double-tap delay
+ *  - a visible focus ring exists for keyboard and switch access
+ *
+ * Everything else here is design: depth, spacing rhythm, and hierarchy.
  */
 
 :root {
+  /* colour — matches src/a11y/contrast.ts, do not change one without the other */
   --bg: #fffdf7;
   --surface: #ffffff;
+  --surface-sunken: #f6f2e8;
   --ink: #12181f;
-  --ink-muted: #4a5560;
+  --ink-muted: #474f59;
   --primary: #10457a;
+  --primary-soft: #e7eef7;
   --primary-ink: #ffffff;
   --success: #0f6b3f;
+  --success-soft: #e6f2eb;
   --success-ink: #ffffff;
   --hint: #8a4708;
   --hint-ink: #ffffff;
   --focus: #b45309;
-  --border: #d7d2c6;
+  --border: #e2ddd1;
+  --border-strong: #cfc8b8;
+
+  /* shape */
+  --radius-lg: 26px;
+  --radius: 18px;
+  --radius-sm: 12px;
+
+  /* depth */
+  --shadow-sm: 0 1px 2px rgba(18, 24, 31, 0.06), 0 1px 1px rgba(18, 24, 31, 0.04);
+  --shadow: 0 2px 4px rgba(18, 24, 31, 0.05), 0 8px 20px -8px rgba(18, 24, 31, 0.14);
+  --shadow-lg: 0 4px 8px rgba(18, 24, 31, 0.06), 0 20px 40px -16px rgba(18, 24, 31, 0.2);
+
+  /* spacing rhythm: 4 / 8 / 12 / 20 / 32 / 48 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 20px;
+  --s5: 32px;
+  --s6: 48px;
 
   --target: 112px;
-  --radius: 20px;
-  --gap: 20px;
 
   color-scheme: light;
 }
@@ -44,7 +66,9 @@ body,
 }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(1200px 520px at 50% -280px, #f2ecdd 0%, rgba(242, 236, 221, 0) 70%),
+    var(--bg);
   color: var(--ink);
   font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
   font-size: 22px;
@@ -59,50 +83,65 @@ body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 24px clamp(16px, 4vw, 48px) 32px;
-  gap: var(--gap);
+  gap: var(--s4);
+  padding: var(--s4) clamp(16px, 4vw, 44px) var(--s5);
+  max-width: 1280px;
+  margin: 0 auto;
 }
 
+/* ---------- top bar ---------- */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--s3);
   flex-wrap: wrap;
 }
 
 .title {
   margin: 0;
-  font-size: clamp(28px, 4vw, 40px);
-  letter-spacing: -0.01em;
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .subtitle {
-  margin: 0;
+  margin: var(--s1) 0 0;
   color: var(--ink-muted);
-  font-size: 20px;
+  font-size: 19px;
 }
 
 /* ---------- buttons ---------- */
 button {
   font: inherit;
-  color: inherit;
-  border: 2px solid var(--border);
+  color: var(--ink);
   background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
   min-height: var(--target);
   min-width: var(--target);
-  padding: 18px 24px;
+  padding: 16px 22px;
+  font-weight: 600;
   cursor: pointer;
-  transition: transform 90ms ease, box-shadow 90ms ease;
+  transition:
+    transform 90ms ease,
+    box-shadow 120ms ease,
+    background 120ms ease;
 }
 
-button:active {
-  transform: scale(0.98);
+button:hover:not(:disabled) {
+  box-shadow: var(--shadow);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow: var(--shadow-sm);
 }
 
 button:focus-visible {
-  outline: 5px solid var(--focus);
+  outline: 4px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -110,12 +149,199 @@ button.primary {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--primary-ink);
+  box-shadow: var(--shadow);
   font-weight: 700;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #0d3b68;
 }
 
 button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: var(--s5);
+}
+
+.card--sunken {
+  background: var(--surface-sunken);
+  box-shadow: none;
+}
+
+/* a heading with a small colour bar, instead of shouting in capitals */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--s4);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.section-head::before {
+  content: '';
+  width: 5px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+
+.section-head--muted::before {
+  background: var(--border-strong);
+}
+
+/* ---------- child sign-in ---------- */
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s4);
+  /* six children land as 3 x 2 instead of a 4 + 2 with a hole */
+  max-width: 1000px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.avatar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  min-height: 220px;
+  padding: var(--s4);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.avatar-card:hover:not(:disabled) {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.avatar-glyph {
+  font-size: 72px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 6px rgba(18, 24, 31, 0.12));
+}
+
+.avatar-name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.avatar-hint {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
+/* ---------- lesson cards ---------- */
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s4);
+}
+
+.lesson-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--s2);
+  text-align: left;
+  min-height: 190px;
+  padding: var(--s4);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.lesson-card:hover:not(:disabled) {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.lesson-card .name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.skill {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+/* ---------- activity ---------- */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s4);
+  min-height: 0;
+}
+
+.prompt-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: clamp(64px, 13vw, 148px);
+  line-height: 1.02;
+  text-align: center;
+  max-width: 100%;
+  margin: 0 auto;
+  filter: drop-shadow(0 8px 16px rgba(18, 24, 31, 0.1));
+}
+
+.prompt {
+  font-size: clamp(28px, 4.4vw, 46px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+  margin: 0;
+}
+
+.prompt-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+
+.prompt-row button {
+  border-radius: 999px;
+  /* a full target: this is the replay control for a child who cannot read */
+  min-height: var(--target);
+  min-width: var(--target);
+  padding: 0;
+  font-size: 38px;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--s4);
 }
 
 .choice {
@@ -123,106 +349,57 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  font-size: clamp(32px, 6vw, 64px);
-  font-weight: 700;
-  min-height: 160px;
-  flex: 1 1 0;
+  gap: var(--s2);
+  min-height: 168px;
+  font-size: clamp(38px, 6vw, 68px);
+  font-weight: 800;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-lg);
+}
+
+/* the chosen answer is only marked as "primary" once it is known correct, so
+   green here means exactly one thing: this was the right answer */
+.choice.primary {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--success-ink);
+}
+
+/* a disabled control is normally dimmed, but the confirmed answer must stay
+   legible — dimming it read as "wrong" */
+.choice.primary:disabled {
+  opacity: 1;
 }
 
 .choice-glyph {
-  font-size: clamp(56px, 9vw, 104px);
+  font-size: clamp(52px, 8vw, 92px);
   line-height: 1;
 }
 
 .choice-label {
-  font-size: 0.62em;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.choice-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--gap);
-}
-
-/* ---------- cards ---------- */
-.card {
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-}
-
-.lesson-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--gap);
-}
-
-.lesson-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: flex-start;
-  text-align: left;
-  min-height: 180px;
-}
-
-.lesson-card .skill {
-  font-size: 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ink-muted);
-}
-
-.lesson-card .name {
-  font-size: 26px;
+  font-size: 0.6em;
   font-weight: 700;
-}
-
-/* ---------- prompt ---------- */
-.prompt-visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  font-size: clamp(56px, 11vw, 120px);
-  line-height: 1.05;
-  text-align: center;
-  /* the objects must be countable at a glance, so keep them on one or two rows */
-  max-width: 100%;
-  margin: 4px auto 0;
-}
-
-.prompt {
-  font-size: clamp(30px, 5vw, 52px);
-  font-weight: 700;
-  text-align: center;
-  margin: 8px 0 4px;
-}
-
-.prompt-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  letter-spacing: 0.01em;
 }
 
 /* ---------- feedback ---------- */
 .feedback {
-  border-radius: var(--radius);
-  padding: 20px 24px;
   display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 24px;
+  gap: var(--s3);
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  font-size: 22px;
   font-weight: 700;
-  color: var(--success-ink);
   background: var(--success);
+  color: var(--success-ink);
+  box-shadow: var(--shadow);
+  animation: pop 140ms ease-out;
 }
 
 .feedback.wrong {
@@ -231,80 +408,210 @@ button:disabled {
 }
 
 .feedback .icon {
-  font-size: 34px;
+  font-size: 30px;
   line-height: 1;
 }
 
-/* ---------- offline / status ---------- */
+/* feedback and the way forward share one row, so short screens never push
+   "Next" off the bottom of a tablet */
+.action-row {
+  display: flex;
+  gap: var(--s3);
+  align-items: stretch;
+}
+
+.action-row .feedback {
+  flex: 1 1 auto;
+}
+
+.action-row > button.primary {
+  flex: 0 0 auto;
+  min-width: 280px;
+  min-height: var(--target);
+}
+
+@media (max-width: 700px) {
+  .action-row {
+    flex-direction: column;
+  }
+  .action-row > button.primary {
+    min-width: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(4px) scale(0.99);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- progress ---------- */
+.progress-dots {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background 140ms ease;
+}
+
+.dot.done {
+  background: var(--success);
+}
+
+.dot.current {
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+/* ---------- badges ---------- */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   border-radius: 999px;
-  padding: 10px 18px;
-  font-size: 17px;
-  font-weight: 600;
-  border: 2px solid var(--border);
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
   background: var(--surface);
 }
 
 .badge.offline {
   background: var(--hint);
   color: var(--hint-ink);
-  border-color: var(--hint);
+  border-color: transparent;
 }
 
-.progress-dots {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+/* ---------- teacher: stat strip ---------- */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s3);
 }
 
-.dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 2px solid var(--border);
+.stat {
   background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 16px 18px;
 }
 
-.dot.done {
-  background: var(--success);
-  border-color: var(--success);
+.stat .value {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
-.dot.current {
-  border-color: var(--primary);
-  border-width: 4px;
+.stat .label {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  font-weight: 700;
 }
 
-/* ---------- tables (teacher) ---------- */
+/* ---------- tables ---------- */
 table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 19px;
-}
-
-th,
-td {
-  text-align: left;
-  padding: 14px 12px;
-  border-bottom: 2px solid var(--border);
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 18px;
 }
 
 th {
-  font-size: 16px;
+  text-align: left;
+  padding: 0 12px 10px;
+  font-size: 13px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover td {
+  background: var(--surface-sunken);
+}
+
+/* ---------- form controls ---------- */
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field > span {
+  font-size: 15px;
+  font-weight: 700;
   color: var(--ink-muted);
 }
 
-/* ---------- dev / evidence panel ---------- */
+select,
+input[type='text'],
+input[type='password'],
+input[type='number'] {
+  min-height: 64px;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 19px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+select:focus-visible,
+input:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- misc ---------- */
+.mono {
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: var(--s5) 0 var(--s4);
+}
+
+/* ---------- evidence panel ---------- */
 .dev {
   margin-top: auto;
-  border-top: 2px dashed var(--border);
-  padding-top: 16px;
-  font-size: 16px;
+  border-top: 1px dashed var(--border-strong);
+  padding-top: var(--s3);
+  font-size: 15px;
   color: var(--ink-muted);
 }
 
@@ -312,30 +619,37 @@ th {
   cursor: pointer;
   font-weight: 700;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .dev table {
-  font-size: 15px;
-  margin-top: 10px;
+  font-size: 14px;
+  margin-top: var(--s2);
 }
 
-.dev th,
-.dev td {
+.dev td,
+.dev th {
   padding: 6px 10px;
-  border-bottom: 1px solid var(--border);
-}
-
-.mono {
-  font-family: 'Cascadia Mono', Consolas, monospace;
-}
-
-.muted {
-  color: var(--ink-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button {
+  button,
+  .dot {
     transition: none;
+  }
+  .feedback {
+    animation: none;
+  }
+}
+
+@media (max-width: 620px) {
+  body {
+    font-size: 20px;
+  }
+  .card {
+    padding: var(--s4);
+  }
+  .screen {
+    padding: var(--s3) 16px var(--s4);
   }
 }

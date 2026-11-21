@@ -55,11 +55,17 @@ def correct_answer(lesson_id: str, item: dict) -> str:
     raise RuntimeError(f"no correct answer for {lesson_id}/{wanted}")
 
 
-def answer_first(lesson_id: str, child_id: str, count: int) -> int:
+def answer_first(lesson_id: str, child_id: str, count: int, start: int = 0) -> int:
+    """Answer ``count`` items correctly, beginning at ``start``.
+
+    The first item of an activity is deliberately left alone in some demos so
+    the capture scripts can answer it live and show "+10 points".
+    """
     token = login_child(child_id)
     done = 0
     item = call(f"/api/lessons/{lesson_id}/items/0", token=token)
-    for index in range(min(count, item["item_count"])):
+    last = min(start + count, item["item_count"])
+    for index in range(start, last):
         item = call(f"/api/lessons/{lesson_id}/items/{index}", token=token)
         answer = correct_answer(lesson_id, item)
         result = call("/api/attempts", "POST",
@@ -90,9 +96,12 @@ def main() -> None:
              token=teacher)
         print(f"assigned {lesson_id} -> {child_id}")
 
-    # progress: Adi finishes shapes, half of counting; Mei Ling one shape
+    # progress: Adi finishes shapes, answers two counting items (leaving the
+    # first one so the capture scripts can answer it live and award 10 points);
+    # Mei Ling answers one shape
     print("Adi answered", answer_first("shapes", "child-1", 4), "shapes items")
-    print("Adi answered", answer_first("counting", "child-1", 2), "counting items")
+    print("Adi answered", answer_first("counting", "child-1", 2, start=1),
+          "counting items")
     print("Mei Ling answered", answer_first("shapes", "child-2", 1), "shapes items")
 
     # one manual reward so the history is not empty

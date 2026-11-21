@@ -50,19 +50,18 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
       {error && <div className="feedback wrong">{error}</div>}
 
       {tasks.length > 0 && (
-        <div className="card" style={{ padding: 18 }}>
-          <h2 style={{ margin: 0, fontSize: 20, letterSpacing: '0.04em' }}>
-            YOUR TASKS
-          </h2>
-          <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
+        <div className="card">
+          <h2 className="section-head">Your tasks</h2>
+          <div style={{ display: 'grid', gap: 'var(--s3)' }}>
             {tasks.map((task) => (
               <div
                 key={task.assignment_id}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 16,
+                  gap: 'var(--s3)',
                   flexWrap: 'wrap',
+                  padding: '10px 0',
                 }}
               >
                 <span
@@ -81,15 +80,15 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
                           ? 'var(--primary-ink)'
                           : 'var(--ink)',
                     borderColor:
-                      task.status === 'not_started' ? 'var(--ink)' : 'transparent',
+                      task.status === 'not_started' ? 'var(--border-strong)' : 'transparent',
                   }}
                 >
                   {STATUS_LABEL[task.status]} {task.solved}/{task.total}
                 </span>
-                <strong style={{ fontSize: 20 }}>{task.lesson_title}</strong>
+                <strong style={{ fontSize: 22 }}>{task.lesson_title}</strong>
                 {task.note && <span className="muted">{task.note}</span>}
                 <button
-                  style={{ minHeight: 64, marginLeft: 'auto' }}
+                  style={{ minHeight: 64, minWidth: 96, marginLeft: 'auto' }}
                   onClick={() => {
                     void audio.unlock()
                     audio.play('tap')
@@ -103,6 +102,8 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
           </div>
         </div>
       )}
+
+      <h2 className="section-head">Practise</h2>
 
       <div className="lesson-grid">
         {lessons.map((lesson) => {
@@ -119,7 +120,6 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
               aria-label={`${lesson.title}, ${lesson.item_count} questions${
                 task ? ', a task from your teacher' : ''
               }`}
-              style={{ minHeight: 200, alignItems: 'center', textAlign: 'center' }}
             >
               {task && (
                 <span

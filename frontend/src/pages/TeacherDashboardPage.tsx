@@ -7,34 +7,17 @@ interface Props {
   onExit: () => void
 }
 
-const selectStyle: React.CSSProperties = {
-  minHeight: 64,
-  padding: '10px 14px',
-  fontSize: 19,
-  borderRadius: 16,
-  border: '2px solid var(--border)',
-  background: 'var(--surface)',
-  color: 'var(--ink)',
-  fontFamily: 'inherit',
-}
-
-const inputStyle: React.CSSProperties = {
-  ...selectStyle,
-  width: '100%',
-}
-
 /** A completion bar that also states the numbers, never colour alone. */
 function Bar({ percent, label }: { percent: number; label: string }) {
   const pct = Math.max(0, Math.min(100, percent))
   return (
-    <div>
+    <div style={{ minWidth: 130 }}>
       <div
         style={{
-          height: 14,
+          height: 10,
           borderRadius: 999,
-          background: '#e6e2d8',
+          background: 'var(--surface-sunken)',
           overflow: 'hidden',
-          minWidth: 120,
         }}
         role="progressbar"
         aria-valuenow={pct}
@@ -46,13 +29,24 @@ function Bar({ percent, label }: { percent: number; label: string }) {
           style={{
             width: `${pct}%`,
             height: '100%',
+            borderRadius: 999,
             background: pct === 100 ? 'var(--success)' : 'var(--primary)',
+            transition: 'width 220ms ease',
           }}
         />
       </div>
-      <span className="muted" style={{ fontSize: 15 }}>
+      <span className="muted" style={{ fontSize: 14 }}>
         {label}
       </span>
+    </div>
+  )
+}
+
+function Stat({ value, label }: { value: string | number; label: string }) {
+  return (
+    <div className="stat">
+      <div className="value">{value}</div>
+      <div className="label">{label}</div>
     </div>
   )
 }
@@ -115,7 +109,7 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
         assignNote.trim() || undefined,
       )
       const name = rows.find((r) => r.child_id === assignChild)?.name ?? assignChild
-      setNotice(`Assigned “${created.lesson_title}” to ${name}.`)
+      setNotice(`Assigned \u201c${created.lesson_title}\u201d to ${name}.`)
       setAssignNote('')
       await refresh()
     } catch {
@@ -154,13 +148,16 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
     }
   }
 
+  const classPercent =
+    rows.length === 0
+      ? 0
+      : Math.round(rows.reduce((sum, r) => sum + r.percent, 0) / rows.length)
+
   return (
     <div className="screen">
       <div className="topbar">
         <button onClick={onExit}>{'\u2190'} Back</button>
-        <h1 className="title" style={{ fontSize: 32 }}>
-          Teacher dashboard
-        </h1>
+        <h1 className="title">Teacher dashboard</h1>
         <button onClick={() => void refresh()} disabled={loading}>
           {loading ? 'Refreshing…' : '\u21bb Refresh'}
         </button>
@@ -169,17 +166,23 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
       {error && <div className="feedback wrong">{error}</div>}
       {notice && <div className="feedback">{notice}</div>}
 
-      {/* ---------------- overview ---------------- */}
+      <div className="stat-strip">
+        <Stat value={rows.length} label="Children" />
+        <Stat value={`${classPercent}%`} label="Class completion" />
+        <Stat value={report?.totals.assignments ?? 0} label="Tasks set" />
+        <Stat value={report?.totals.completed_assignments ?? 0} label="Tasks done" />
+        <Stat value={report?.totals.points_awarded ?? 0} label="Points" />
+      </div>
+
+      {/* ---------------- children ---------------- */}
       <div className="card">
-        <h2 style={{ marginTop: 0, fontSize: 20, letterSpacing: '0.04em' }}>
-          CHILDREN
-        </h2>
+        <h2 className="section-head">Children</h2>
         <table>
           <thead>
             <tr>
               <th>Child</th>
               <th>Points</th>
-              <th style={{ width: '26%' }}>Completion</th>
+              <th style={{ width: '24%' }}>Completion</th>
               <th>Tasks</th>
               <th>Per activity</th>
             </tr>
@@ -192,13 +195,13 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
                 <td>
                   <Bar
                     percent={row.percent}
-                    label={`${row.solved_items} of ${row.total_items} (${row.percent}%)`}
+                    label={`${row.solved_items}/${row.total_items} (${row.percent}%)`}
                   />
                 </td>
                 <td className="mono">
                   {row.assigned_count === 0
                     ? '\u2014'
-                    : `${row.assigned_completed}/${row.assigned_count} done`}
+                    : `${row.assigned_completed}/${row.assigned_count}`}
                 </td>
                 <td className="mono" style={{ fontSize: 15 }}>
                   {Object.entries(row.per_lesson)
@@ -222,19 +225,16 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-          gap: 20,
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          gap: 'var(--s4)',
         }}
       >
         <form className="card" onSubmit={submitAssign}>
-          <h2 style={{ marginTop: 0, fontSize: 20, letterSpacing: '0.04em' }}>
-            SET A TASK
-          </h2>
-          <div style={{ display: 'grid', gap: 12 }}>
-            <label style={{ display: 'grid', gap: 6 }}>
-              <span className="subtitle">Child</span>
+          <h2 className="section-head">Set a task</h2>
+          <div style={{ display: 'grid', gap: 'var(--s3)' }}>
+            <label className="field">
+              <span>Child</span>
               <select
-                style={selectStyle}
                 value={assignChild}
                 onChange={(e) => setAssignChild(e.target.value)}
               >
@@ -245,10 +245,9 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
                 ))}
               </select>
             </label>
-            <label style={{ display: 'grid', gap: 6 }}>
-              <span className="subtitle">Activity</span>
+            <label className="field">
+              <span>Activity</span>
               <select
-                style={selectStyle}
                 value={assignLesson}
                 onChange={(e) => setAssignLesson(e.target.value)}
               >
@@ -259,10 +258,10 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
                 ))}
               </select>
             </label>
-            <label style={{ display: 'grid', gap: 6 }}>
-              <span className="subtitle">Note (optional)</span>
+            <label className="field">
+              <span>Note (optional)</span>
               <input
-                style={inputStyle}
+                type="text"
                 value={assignNote}
                 onChange={(e) => setAssignNote(e.target.value)}
                 placeholder="Practise before Friday"
@@ -275,14 +274,11 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
         </form>
 
         <form className="card" onSubmit={submitReward}>
-          <h2 style={{ marginTop: 0, fontSize: 20, letterSpacing: '0.04em' }}>
-            GIVE A REWARD
-          </h2>
-          <div style={{ display: 'grid', gap: 12 }}>
-            <label style={{ display: 'grid', gap: 6 }}>
-              <span className="subtitle">Child</span>
+          <h2 className="section-head">Give a reward</h2>
+          <div style={{ display: 'grid', gap: 'var(--s3)' }}>
+            <label className="field">
+              <span>Child</span>
               <select
-                style={selectStyle}
                 value={rewardChild}
                 onChange={(e) => setRewardChild(e.target.value)}
               >
@@ -293,19 +289,18 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
                 ))}
               </select>
             </label>
-            <label style={{ display: 'grid', gap: 6 }}>
-              <span className="subtitle">Points (negative to deduct)</span>
+            <label className="field">
+              <span>Points (negative to deduct)</span>
               <input
-                style={inputStyle}
                 type="number"
                 value={rewardPoints}
                 onChange={(e) => setRewardPoints(e.target.value)}
               />
             </label>
-            <label style={{ display: 'grid', gap: 6 }}>
-              <span className="subtitle">Reason (required)</span>
+            <label className="field">
+              <span>Reason (required)</span>
               <input
-                style={inputStyle}
+                type="text"
                 value={rewardReason}
                 onChange={(e) => setRewardReason(e.target.value)}
                 placeholder="Great effort this week"
@@ -325,19 +320,9 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
 
       {/* ---------------- reports ---------------- */}
       <div className="card">
-        <h2 style={{ marginTop: 0, fontSize: 20, letterSpacing: '0.04em' }}>
-          REPORTS
-        </h2>
+        <h2 className="section-head">Reports</h2>
 
-        {report && (
-          <p className="muted" style={{ marginTop: 0 }}>
-            {report.totals.children} children · {report.totals.assignments} tasks
-            set · {report.totals.completed_assignments} completed ·{' '}
-            {report.totals.points_awarded} points awarded in total
-          </p>
-        )}
-
-        <h3 style={{ fontSize: 17, marginBottom: 6 }}>Tasks</h3>
+        <h3 className="section-head section-head--muted">Tasks</h3>
         {report && report.assignments.length > 0 ? (
           <table>
             <thead>
@@ -352,12 +337,16 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
             <tbody>
               {report.assignments.map((a) => (
                 <tr key={a.assignment_id}>
-                  <td>{rows.find((r) => r.child_id === a.child_id)?.name ?? a.child_id}</td>
+                  <td style={{ fontWeight: 600 }}>
+                    {rows.find((r) => r.child_id === a.child_id)?.name ?? a.child_id}
+                  </td>
                   <td>{a.lesson_title}</td>
                   <td className="mono">
                     {a.solved}/{a.total} ({a.percent}%)
                   </td>
-                  <td>{a.status.replace('_', ' ')}</td>
+                  <td>
+                    <span className="badge">{a.status.replace('_', ' ')}</span>
+                  </td>
                   <td className="muted">{a.note ?? '\u2014'}</td>
                 </tr>
               ))}
@@ -367,7 +356,9 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
           <p className="muted">No tasks set yet.</p>
         )}
 
-        <h3 style={{ fontSize: 17, margin: '18px 0 6px' }}>Recent rewards given</h3>
+        <div className="divider" />
+
+        <h3 className="section-head section-head--muted">Recent rewards given</h3>
         {report && report.recent_rewards.length > 0 ? (
           <table>
             <thead>
@@ -382,11 +373,15 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
             <tbody>
               {report.recent_rewards.map((e, i) => (
                 <tr key={`${e.awarded_at}-${i}`}>
-                  <td>{rows.find((r) => r.child_id === e.child_id)?.name ?? e.child_id}</td>
-                  <td className="mono">{e.points > 0 ? `+${e.points}` : e.points}</td>
+                  <td style={{ fontWeight: 600 }}>
+                    {rows.find((r) => r.child_id === e.child_id)?.name ?? e.child_id}
+                  </td>
+                  <td className="mono" style={{ fontWeight: 700 }}>
+                    {e.points > 0 ? `+${e.points}` : e.points}
+                  </td>
                   <td>{e.reason}</td>
                   <td className="muted">{e.awarded_by}</td>
-                  <td className="mono" style={{ fontSize: 15 }}>
+                  <td className="mono" style={{ fontSize: 14 }}>
                     {e.awarded_at}
                   </td>
                 </tr>
@@ -398,7 +393,7 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
         )}
       </div>
 
-      <p className="muted" style={{ marginTop: 'auto' }}>
+      <p className="muted" style={{ marginTop: 'auto', fontSize: 16 }}>
         Completion counts questions answered correctly against the number of
         questions in each activity. The page refreshes every five seconds, so
         answers submitted on a tablet — including ones queued offline — appear

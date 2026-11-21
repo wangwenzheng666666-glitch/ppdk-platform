@@ -250,7 +250,7 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
       {!item && !error && <p className="muted">Loading{'\u2026'}</p>}
 
       {item && (
-        <>
+        <div className="stage">
           {/* the stimulus: what the question is actually about */}
           {item.visual && (
             <div className="prompt-visual" aria-hidden="true">
@@ -312,37 +312,44 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
             })}
           </div>
 
-          {feedback && (
-            <div
-              className={
-                'feedback' +
-                (feedback.kind === 'correct' || feedback.kind === 'queued' ? '' : ' wrong')
-              }
-              role="status"
-              aria-live="assertive"
-            >
-              <span className="icon" aria-hidden="true">
-                {feedback.kind === 'correct'
-                  ? '\u2713'
-                  : feedback.kind === 'queued'
-                    ? '\u2913'
-                    : '\u21bb'}
-              </span>
-              <span>
-                {feedback.kind === 'correct' && `Well done! +${feedback.points} points`}
-                {feedback.kind === 'queued' &&
-                  'Saved on this tablet \u2014 it will sync later'}
-                {feedback.kind === 'wrong' && feedback.hint}
-              </span>
+          {(feedback || locked || retryUsed) && (
+            <div className="action-row">
+              {feedback && (
+                <div
+                  className={
+                    'feedback' +
+                    (feedback.kind === 'correct' || feedback.kind === 'queued'
+                      ? ''
+                      : ' wrong')
+                  }
+                  role="status"
+                  aria-live="assertive"
+                >
+                  <span className="icon" aria-hidden="true">
+                    {feedback.kind === 'correct'
+                      ? '\u2713'
+                      : feedback.kind === 'queued'
+                        ? '\u2913'
+                        : '\u21bb'}
+                  </span>
+                  <span>
+                    {feedback.kind === 'correct' &&
+                      `Well done! +${feedback.points} points`}
+                    {feedback.kind === 'queued' &&
+                      'Saved on this tablet \u2014 it will sync later'}
+                    {feedback.kind === 'wrong' && feedback.hint}
+                  </span>
+                </div>
+              )}
+
+              {(locked || (feedback?.kind === 'wrong' && retryUsed)) && (
+                <button className="primary" onClick={next}>
+                  {item.index + 1 >= item.item_count ? 'Finish' : 'Next \u2192'}
+                </button>
+              )}
             </div>
           )}
-
-          {(locked || (feedback?.kind === 'wrong' && retryUsed)) && (
-            <button className="primary" onClick={next} style={{ minHeight: 96 }}>
-              {item.index + 1 >= item.item_count ? 'Finish' : 'Next \u2192'}
-            </button>
-          )}
-        </>
+        </div>
       )}
     </div>
   )

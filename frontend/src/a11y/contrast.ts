@@ -50,7 +50,7 @@ export const PALETTE = {
   background: '#fffdf7',
   surface: '#ffffff',
   ink: '#12181f',
-  inkMuted: '#4a5560',
+  inkMuted: '#474f59',
   primary: '#10457a',
   primaryInk: '#ffffff',
   success: '#0f6b3f',
@@ -58,6 +58,7 @@ export const PALETTE = {
   hint: '#8a4708',
   hintInk: '#ffffff',
   focus: '#b45309',
+  surfaceSunken: '#f6f2e8',
 } as const
 
 export const CONTRAST_PAIRS: Array<{
@@ -69,6 +70,7 @@ export const CONTRAST_PAIRS: Array<{
   { name: 'body text on page', fg: PALETTE.ink, bg: PALETTE.background },
   { name: 'body text on card', fg: PALETTE.ink, bg: PALETTE.surface },
   { name: 'muted text on page', fg: PALETTE.inkMuted, bg: PALETTE.background },
+  { name: 'muted text on sunken panel', fg: PALETTE.inkMuted, bg: PALETTE.surfaceSunken },
   { name: 'button label on primary', fg: PALETTE.primaryInk, bg: PALETTE.primary },
   { name: 'success label', fg: PALETTE.successInk, bg: PALETTE.success, large: true },
   { name: 'hint label', fg: PALETTE.hintInk, bg: PALETTE.hint, large: true },

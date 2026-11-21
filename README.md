@@ -219,17 +219,17 @@ asserted against the stylesheet:
 
 | Measurement | Result |
 |---|---|
-| Child avatar tile | **281 × 200 px** |
-| Answer buttons | **582 × 160 px** |
+| Child avatar tile | **320 × 220 px** |
+| Answer buttons | **586 × 168 px** |
 | Speaker / back buttons | **112 × 112 px** |
-| Teacher corner button (adult, top-left) | **131 × 64 px** |
+| Teacher corner button (adult, top-left) | **129 × 64 px** |
 | Smallest target anywhere (*Sign out*, evidence reset) | **44 px**, the WCAG 2.5.5 minimum |
 | Text contrast, every element sampled | **7.03:1 – 17.85:1, all AAA** |
 | Double-tap delay | removed via `touch-action: manipulation` |
 
 | Evidence | Where |
 |---|---|
-| 160 px answer buttons, 112 px default target | `src/styles.css`, asserted in `src/a11y/targets.test.ts` |
+| Child avatar tiles | **112 px** minimum, measured 320 × 220 | `src/styles.css`, asserted in `src/a11y/targets.test.ts` |
 | Six colour pairs meet WCAG AA; body text and button labels reach AAA | `src/a11y/contrast.test.ts` (computed, not eyeballed) |
 | Above measurements repeated on the rendered page | `tools/measure-a11y.mjs` → `evidence/a11y-measured.json`, printed by `tools/print-a11y.py` |
 | Visible focus ring, `prefers-reduced-motion`, `aria-live` on feedback | `src/styles.css`, `src/pages/LessonRunnerPage.tsx` |
