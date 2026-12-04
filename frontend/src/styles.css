@@ -444,6 +444,13 @@ button:disabled {
   letter-spacing: 0.01em;
 }
 
+/* a crossed speaker says "no voice here" without a sentence the child cannot read */
+.prompt-row button.speaker-off {
+  color: var(--hint);
+  border-color: var(--hint);
+  background: #fdf3e7;
+}
+
 /* ---------- feedback ---------- */
 .feedback {
   display: flex;

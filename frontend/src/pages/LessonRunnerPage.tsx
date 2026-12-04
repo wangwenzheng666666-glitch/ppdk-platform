@@ -49,7 +49,8 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<boolean[]>([])
   const [retryUsed, setRetryUsed] = useState(false)
-  const [ttsNotice, setTtsNotice] = useState<string | null>(null)
+  // false only once the device has been asked and could not speak
+  const [speechAvailable, setSpeechAvailable] = useState(true)
   const spokenFor = useRef<string | null>(null)
   const mounted = useRef(true)
 
@@ -79,7 +80,6 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
       setFeedback(null)
       setSelected(null)
       setRetryUsed(false)
-      setTtsNotice(null)
 
       const cached = cache.current.get(i)
       if (cached) {
@@ -135,7 +135,15 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
   // leaving the activity must not leave a voice talking to an empty room
   useEffect(() => () => speech.cancel(), [])
 
-  /** Replay the question. Only here do we report that a voice is missing. */
+  /**
+   * Replay the question on demand.
+   *
+   * If the device has no voice we must not fall back to telling the child to
+   * "read it on screen" — reading is the one thing this audience cannot do.
+   * The speaker button just shows a crossed speaker, which a teacher reads as
+   * "no voice here" and a child reads as "this control is not working". The
+   * child is never given an instruction they cannot follow.
+   */
   function replayQuestion(): void {
     void audio.unlock()
     if (!item) return
@@ -143,10 +151,10 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
       if (!speech.hasVoice) await speech.prime()
       const spoke = speech.speak(item.prompt)
       if (spoke) {
-        setTtsNotice(null)
+        setSpeechAvailable(true)
       } else {
         audio.play('tap')
-        setTtsNotice('No speech voice on this device — read the question on screen.')
+        setSpeechAvailable(false)
       }
     })()
   }
@@ -269,11 +277,15 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
           <div className="prompt-row">
             <h2 className="prompt">{item.prompt}</h2>
             <button
-              aria-label="Say the question again"
+              className={speechAvailable ? undefined : 'speaker-off'}
+              aria-label={
+                speechAvailable
+                  ? 'Say the question again'
+                  : 'This device has no speech voice'
+              }
               onClick={() => replayQuestion()}
-              title="Say it again"
             >
-              {'\u{1F50A}'}
+              {speechAvailable ? '\u{1F50A}' : '\u{1F507}'}
             </button>
           </div>
 
@@ -283,15 +295,7 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
             </div>
           )}
 
-          {ttsNotice && (
-            <p
-              className="muted"
-              style={{ textAlign: 'center', marginTop: -8 }}
-              role="status"
-            >
-              {ttsNotice}
-            </p>
-          )}
+
 
           <div className="choice-grid">
             {item.choices.map((choice) => {
