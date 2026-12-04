@@ -97,8 +97,16 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
       setAssignChild((prev) => prev || children[0]?.child_id || '')
       setAssignLesson((prev) => prev || catalogue[0]?.lesson_id || '')
       setRewardChild((prev) => prev || children[0]?.child_id || '')
-    } catch {
-      setError('Only a teacher account can open the dashboard.')
+    } catch (err) {
+      // one sentence used to cover three very different failures
+      const status = (err as { status?: number }).status
+      if (status === 403) {
+        setError('This account is not a teacher, so the dashboard is not available.')
+      } else if (status === 401) {
+        setError('Your session has expired. Sign in again.')
+      } else {
+        setError('Cannot reach the server. Check it is running, then press Refresh.')
+      }
     } finally {
       setLoading(false)
     }

@@ -43,6 +43,7 @@ function isNetworkError(error: unknown): boolean {
 
 export class ApiClient {
   private token: string | null = null
+  private unauthorized: (() => void) | null = null
 
   constructor(
     private readonly baseUrl: string = '',
@@ -51,6 +52,18 @@ export class ApiClient {
 
   setToken(token: string | null): void {
     this.token = token
+  }
+
+  /**
+   * Called when the server rejects the stored token.
+   *
+   * A token can stop working for reasons the client cannot see — the database
+   * was reset, the session was revoked — and every request will then fail with
+   * 401 while the interface still shows a signed-in user. Whoever owns the
+   * session should sign out and send them back to the sign-in screen.
+   */
+  onUnauthorized(handler: (() => void) | null): void {
+    this.unauthorized = handler
   }
 
   get hasToken(): boolean {
@@ -79,6 +92,11 @@ export class ApiClient {
         detail = (body as { detail?: string }).detail ?? detail
       } catch {
         /* keep statusText */
+      }
+      // a 401 from a sign-in endpoint means "wrong password", not "expired"
+      if (res.status === 401 && !path.startsWith('/api/login') && this.unauthorized) {
+        this.token = null
+        this.unauthorized()
       }
       throw new ApiError(res.status, detail)
     }

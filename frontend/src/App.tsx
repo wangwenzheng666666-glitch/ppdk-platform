@@ -55,6 +55,16 @@ export default function App() {
     setRoute({ name: 'home' })
   }, [])
 
+  // a rejected token means the stored session is no longer usable
+  useEffect(() => {
+    client.onUnauthorized(() => {
+      saveSession(null)
+      setSession(null)
+      setRoute({ name: 'home' })
+    })
+    return () => client.onUnauthorized(null)
+  }, [client])
+
   const pendingChanged = useCallback(() => {
     // force the badge to re-read the queue length
     online.flushNow()
