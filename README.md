@@ -137,6 +137,14 @@ screen reader or a teacher. The interface never asks a non-reading child to read
 
 ### What the teacher sees
 
+The dashboard is three tabs, because it had grown into one long scroll:
+
+| Tab | What is on it | How often a teacher needs it |
+|---|---|---|
+| **Children** | the class table: points, completion, tasks, chapters, and a **View** button per child | every session |
+| **Tasks & rewards** | set a task (child → chapter → activity) and give a reward | now and then |
+| **Reports** | tasks set, recent rewards, one child's per-question record, and the data reset | when reviewing |
+
 ![teacher dashboard](evidence/12-teacher-sees-synced-progress.png)
 
 Completion is reported **against each activity's real size**, not against the

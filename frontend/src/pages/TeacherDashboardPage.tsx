@@ -74,6 +74,8 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
   const [rewardPoints, setRewardPoints] = useState('5')
   const [rewardReason, setRewardReason] = useState('')
   const [busy, setBusy] = useState(false)
+  // this was one long page; it is three focused views now
+  const [tab, setTab] = useState<'children' | 'tasks' | 'reports'>('children')
 
   // "view answers" and "clear data"
   const [detail, setDetail] = useState<ChildReport | null>(null)
@@ -164,6 +166,7 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
     setNotice(null)
     try {
       setDetail(await client.childReport(childId))
+      setTab('reports')
     } catch {
       setError('Could not load that record.')
     }
@@ -255,6 +258,28 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
         <Stat value={report?.totals.points_awarded ?? 0} label="Points" />
       </div>
 
+      <div className="tab-bar" role="tablist">
+        {(
+          [
+            ['children', 'Children'],
+            ['tasks', 'Tasks & rewards'],
+            ['reports', 'Reports'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            className={'tab' + (tab === id ? ' tab--active' : '')}
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'children' && (
+        <>
       {/* ---------------- children ---------------- */}
       <div className="card">
         <h2 className="section-head">Children</h2>
@@ -318,7 +343,11 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
           </tbody>
         </table>
       </div>
+        </>
+      )}
 
+      {tab === 'tasks' && (
+        <>
       {/* ---------------- assign + reward ---------------- */}
       <div
         style={{
@@ -440,7 +469,11 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
           </div>
         </form>
       </div>
+        </>
+      )}
 
+      {tab === 'reports' && (
+        <>
       {/* ---------------- reports ---------------- */}
       <div className="card">
         <h2 className="section-head">Reports</h2>
@@ -522,9 +555,11 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
           <p className="muted">No manual rewards given yet.</p>
         )}
       </div>
+        </>
+      )}
 
-      {/* ---------------- one child's answers ---------------- */}
-      {detail && (
+{/* ---------------- one child's answers ---------------- */}
+      {tab === 'reports' && detail && (
         <div className="card">
           <h2 className="section-head">
             Record &mdash; {detail.name}
@@ -666,6 +701,8 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
         </div>
       )}
 
+      {tab === 'reports' && (
+        <>
       {/* ---------------- clear data ---------------- */}
       <div className="card card--sunken">
         <h2 className="section-head section-head--muted">Clear recorded data</h2>
@@ -718,6 +755,8 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
           )}
         </div>
       </div>
+        </>
+      )}
 
       <p className="muted" style={{ marginTop: 'auto', fontSize: 16 }}>
         Completion counts questions answered correctly against the number of

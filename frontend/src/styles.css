@@ -588,6 +588,51 @@ button:disabled {
   font-weight: 700;
 }
 
+/* ---------- tabs ---------- */
+.tab-bar {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.tab {
+  flex: 1 1 auto;
+  min-height: 56px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.tab:hover:not(.tab--active) {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab--active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.tab--active::after {
+  content: '';
+  display: block;
+  height: 3px;
+  margin: 6px auto 0;
+  width: 28px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+
 /* ---------- tables ---------- */
 table {
   width: 100%;
