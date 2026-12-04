@@ -83,6 +83,25 @@ def test_every_bank_question_is_answerable_without_reading(client, teacher):
     assert unreadable == [], f"these questions need a picture: {unreadable}"
 
 
+def test_a_counting_answer_agrees_with_the_picture(client, teacher):
+    """Reported from use: five cups were on screen, five was marked wrong.
+
+    The answer had been taken from the first choice rather than from what is
+    drawn, which was wrong for seven of the eight counting questions.
+    """
+    bank = client.get("/api/dashboard/bank", headers=teacher).json()
+    for question in bank:
+        if question["category"] != "counting":
+            continue
+        shown = len(question["visual"] or "")
+        assert str(shown) == question["answer"], (
+            f"{question['prompt']} shows {shown} but expects "
+            f"{question['answer']}"
+        )
+        offered = [c["value"] for c in question["choices"]]
+        assert question["answer"] in offered
+
+
 def test_a_child_cannot_browse_the_bank(client, child):
     assert client.get("/api/dashboard/bank", headers=child).status_code == 403
 

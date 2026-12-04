@@ -37,16 +37,19 @@ class BankLesson(Lesson):
     # hidden from the chapter list: a child never browses this directly
     hidden = True
 
-    # Counting: item_id, category, prompt, visual, choices
+    # Counting: item_id, prompt, glyph, the true count, the two numbers offered.
+    # The count is stated explicitly and the choices are checked against it —
+    # taking "the first choice" as the answer was a real defect: it marked the
+    # correct count wrong for seven of these eight questions.
     _COUNTING = (
-        ("b-1", "How many cups?", "\u2615" * 5, _count_choices(4, 5)),
-        ("b-2", "How many birds?", "\U0001F426" * 3, _count_choices(2, 3)),
-        ("b-3", "How many shoes?", "\U0001F45F" * 2, _count_choices(1, 2)),
-        ("b-4", "How many trees?", "\U0001F333" * 4, _count_choices(3, 4)),
-        ("b-5", "How many chairs?", "\U0001FA91" * 6, _count_choices(5, 6)),
-        ("b-6", "How many bananas?", "\U0001F34C" * 3, _count_choices(3, 4)),
-        ("b-7", "How many keys?", "\U0001F511" * 7, _count_choices(6, 7)),
-        ("b-8", "How many eggs?", "\U0001F95A" * 4, _count_choices(2, 4)),
+        ("b-1", "How many cups?", "\u2615", 5, (4, 5)),
+        ("b-2", "How many birds?", "\U0001F426", 3, (2, 3)),
+        ("b-3", "How many shoes?", "\U0001F45F", 2, (1, 2)),
+        ("b-4", "How many trees?", "\U0001F333", 4, (3, 4)),
+        ("b-5", "How many chairs?", "\U0001FA91", 6, (5, 6)),
+        ("b-6", "How many bananas?", "\U0001F34C", 3, (3, 4)),
+        ("b-7", "How many keys?", "\U0001F511", 7, (6, 7)),
+        ("b-8", "How many eggs?", "\U0001F95A", 4, (2, 4)),
     )
 
     # Everything else answers with a picture, so the choice itself is readable
@@ -215,17 +218,27 @@ class BankLesson(Lesson):
 
     def __init__(self) -> None:
         self._all: list[dict] = []
-        for iid, prompt, visual, choices in self._COUNTING:
+        answers: dict[str, str] = {}
+
+        for iid, prompt, glyph, count, offered in self._COUNTING:
+            if count not in offered:
+                raise ValueError(
+                    f"{iid}: the count {count} is not among the choices {offered}"
+                )
+            answers[iid] = str(count)
             self._all.append(
                 {
                     "question_id": iid,
                     "category": "counting",
                     "prompt": prompt,
-                    "visual": visual,
-                    "choices": choices,
+                    "visual": glyph * count,
+                    "choices": _count_choices(*offered),
                 }
             )
+
         for iid, category, prompt, choices in self._PICTURE:
+            # for picture questions the first choice really is the answer
+            answers[iid] = choices[0].value
             self._all.append(
                 {
                     "question_id": iid,
@@ -235,10 +248,8 @@ class BankLesson(Lesson):
                     "choices": choices,
                 }
             )
-        # the first choice in each definition is the correct one
-        self._answers = {
-            entry["question_id"]: entry["choices"][0].value for entry in self._all
-        }
+
+        self._answers = answers
 
     @property
     def item_count(self) -> int:
