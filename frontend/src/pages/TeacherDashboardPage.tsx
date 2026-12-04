@@ -273,7 +273,21 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
   return (
     <div className="screen">
       <div className="topbar">
-        <button onClick={onExit}>{'\u2190'} Back</button>
+        {/* "back one step": from a child's record this returns to the class
+            list, because that is where the record was opened from */}
+        <button
+          onClick={() => {
+            if (detail) {
+              setDetail(null)
+              setTab('children')
+            } else {
+              onExit()
+            }
+          }}
+          aria-label={detail ? 'Back to the class list' : 'Leave the dashboard'}
+        >
+          {detail ? `\u2190 ${detail.name}` : '\u2190 Back'}
+        </button>
         <h1 className="title">Teacher dashboard</h1>
         <button onClick={() => void refresh()} disabled={loading}>
           {loading ? 'Refreshing…' : '\u21bb Refresh'}
@@ -659,7 +673,10 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
                 Record &mdash; {detail.name}
                 <button
                   style={{ marginLeft: 'auto', minHeight: 48, minWidth: 84, fontSize: 15 }}
-                  onClick={() => setDetail(null)}
+                  onClick={() => {
+                    setDetail(null)
+                    setTab('children')
+                  }}
                 >
                   Close
                 </button>
