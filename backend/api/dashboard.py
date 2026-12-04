@@ -26,7 +26,9 @@ class AssignIn(BaseModel):
 
 class RewardIn(BaseModel):
     child_id: str = Field(min_length=1)
-    points: int = Field(ge=-100, le=100)
+    # positive only. These are children with special needs; a system that lets
+    # an adult take points away from them is a design mistake, not a feature.
+    points: int = Field(ge=1, le=100)
     reason: str = Field(min_length=1, max_length=120)
 
 
@@ -92,10 +94,6 @@ def delete_assignment(child_id: str, lesson_id: str,
 # -------------------------------------------------------------------- rewards
 @router.post("/rewards", status_code=status.HTTP_201_CREATED)
 def award_reward(body: RewardIn, user: User = Depends(require_teacher)) -> dict:
-    if body.points == 0:
-        raise HTTPException(
-            422, "points must not be zero"
-        )
     try:
         return dashboard_service.award_bonus(
             body.child_id, body.points, body.reason, user.user_id

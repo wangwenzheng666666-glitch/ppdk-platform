@@ -183,3 +183,15 @@ export interface SessionPayload {
     avatar: string | null
   }
 }
+
+/** The child's own progress, from GET /api/me. */
+export interface MyProgress {
+  user_id: string
+  name: string
+  role: string
+  points: number
+  solved_items: number
+  total_items: number
+  percent: number
+  chapters: ChapterProgress[]
+}

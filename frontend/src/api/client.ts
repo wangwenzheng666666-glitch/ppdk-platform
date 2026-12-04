@@ -18,6 +18,7 @@ import type {
   Item,
   LessonSummary,
   Me,
+  MyProgress,
   SessionPayload,
   SummaryReport,
 } from './types'
@@ -114,6 +115,11 @@ export class ApiClient {
   // ------------------------------------------------------------- reading
   listLessons(): Promise<LessonSummary[]> {
     return this.request<LessonSummary[]>('/api/lessons')
+  }
+
+  /** The signed-in child's own progress. */
+  myProgress(): Promise<MyProgress> {
+    return this.request<MyProgress>('/api/me')
   }
 
   /** Activities grouped into the chapters the practice screen shows. */

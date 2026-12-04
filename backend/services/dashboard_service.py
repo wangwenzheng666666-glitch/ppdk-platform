@@ -100,10 +100,15 @@ def _assignment_view(record, child_id: str, progress: dict | None = None) -> dic
 # rewards
 # --------------------------------------------------------------------------
 def award_bonus(child_id: str, points: int, reason: str, awarded_by: str) -> dict:
-    """Teacher-managed reward: adjust a child's points and keep the reason."""
+    """Teacher-managed reward: add points and keep the reason.
+
+    Points can only be added. Taking points away from a child with special
+    needs is not a capability this product should offer, so the API rejects it
+    rather than the interface hiding it.
+    """
     _require_child(child_id)
-    if points == 0:
-        raise ValueError("points must not be zero")
+    if points <= 0:
+        raise ValueError("points must be a positive number")
     if not reason.strip():
         raise ValueError("a reason is required for a manual reward")
     reward_event_repo.log(child_id, points, reason.strip(), awarded_by)
@@ -127,7 +132,7 @@ def reward_history(child_id: str, limit: int = 10) -> list[dict]:
 # --------------------------------------------------------------------------
 # overview and reports
 # --------------------------------------------------------------------------
-def _chapter_view(per_lesson: dict) -> list[dict]:
+def chapter_view(per_lesson: dict) -> list[dict]:
     """Completion rolled up to the chapters the child's screen is organised by.
 
     The teacher dashboard and the practice screen then talk about the same
@@ -184,7 +189,7 @@ def children_overview() -> list[dict]:
                 "total_items": overall["total"],
                 "percent": overall["percent"],
                 "per_lesson": per_lesson,
-                "per_chapter": _chapter_view(per_lesson),
+                "per_chapter": chapter_view(per_lesson),
                 "assigned_count": len(assignments),
                 "assigned_completed": sum(
                     1
@@ -229,7 +234,7 @@ def report(child_id: str) -> dict:
         "total_items": overall["total"],
         "percent": overall["percent"],
         "per_lesson": per_lesson,
-        "per_chapter": _chapter_view(per_lesson),
+        "per_chapter": chapter_view(per_lesson),
         "assignments": assignments_for_child(child_id),
         "recent_items": [
             {

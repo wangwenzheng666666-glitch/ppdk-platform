@@ -4,6 +4,7 @@ import { audio } from './audio/audioEngine'
 import { OfflineBadge } from './components/OfflineBadge'
 import { PerfPanel } from './components/PerfPanel'
 import { ChildHomePage } from './pages/ChildHomePage'
+import { ChildProgressPage } from './pages/ChildProgressPage'
 import { LessonRunnerPage } from './pages/LessonRunnerPage'
 import { LoginPage } from './pages/LoginPage'
 import { TeacherDashboardPage } from './pages/TeacherDashboardPage'
@@ -13,6 +14,7 @@ import { useOnline } from './state/useOnline'
 type Route =
   | { name: 'home' }
   | { name: 'lesson'; lessonId: string }
+  | { name: 'progress' }
   | { name: 'teacher' }
 
 export default function App() {
@@ -103,6 +105,15 @@ export default function App() {
           client={client}
           childName={session.name}
           onOpenLesson={(lessonId) => setRoute({ name: 'lesson', lessonId })}
+          onOpenProgress={() => setRoute({ name: 'progress' })}
+        />
+      )}
+
+      {route.name === 'progress' && session.role === 'child' && (
+        <ChildProgressPage
+          client={client}
+          childName={session.name}
+          onBack={() => setRoute({ name: 'home' })}
         />
       )}
 

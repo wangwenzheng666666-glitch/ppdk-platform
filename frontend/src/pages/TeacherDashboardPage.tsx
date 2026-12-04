@@ -134,8 +134,8 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
   async function submitReward(e: React.FormEvent) {    e.preventDefault()
     if (!rewardChild || !rewardReason.trim() || busy) return
     const points = Number(rewardPoints)
-    if (!Number.isFinite(points) || points === 0) {
-      setError('Points must be a non-zero number.')
+    if (!Number.isFinite(points) || points < 1) {
+      setError('Enter a whole number of points between 1 and 100.')
       return
     }
     setBusy(true)
@@ -411,9 +411,11 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
               </select>
             </label>
             <label className="field">
-              <span>Points (negative to deduct)</span>
+              <span>Points to add</span>
               <input
                 type="number"
+                min={1}
+                max={100}
                 value={rewardPoints}
                 onChange={(e) => setRewardPoints(e.target.value)}
               />

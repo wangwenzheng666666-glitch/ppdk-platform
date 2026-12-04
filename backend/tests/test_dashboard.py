@@ -428,3 +428,15 @@ def test_picture_choices_are_shuffled_between_items(client, child):
         item = client.get(f"/api/lessons/picture/items/{index}", headers=child).json()
         seen.add(tuple(c["value"] for c in item["choices"]))
     assert len(seen) > 1, "the correct answer should not always sit in the same place"
+
+def test_points_cannot_be_taken_away(client, teacher):
+    """A child with special needs should not lose points to an adult's click."""
+    r = client.post(
+        "/api/dashboard/rewards", headers=teacher,
+        json={"child_id": CHILD_1, "points": -5, "reason": "behaviour"},
+    )
+    assert r.status_code == 422
+
+    before = client.get("/api/dashboard/children", headers=teacher).json()
+    adi = next(x for x in before if x["child_id"] == CHILD_1)
+    assert adi["points"] == 0

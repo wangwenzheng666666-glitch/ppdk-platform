@@ -7,15 +7,29 @@ interface Props {
   client: ApiClient
   childName: string
   onOpenLesson: (lessonId: string) => void
+  onOpenProgress: () => void
 }
 
-const STATUS_LABEL: Record<Assignment['status'], string> = {
-  not_started: 'To do',
-  in_progress: 'In progress',
-  completed: 'Done',
+/**
+ * What the child sees after signing in.
+ *
+ * The audience cannot read, so the screen leads with pictures: a chapter number
+ * badge, a picture-free but big activity card, and status shown as a symbol
+ * rather than a sentence. The words that remain are for the teacher or parent
+ * standing next to the child, and every one of them is also in an aria-label.
+ */
+const STATUS_SYMBOL: Record<Assignment['status'], string> = {
+  not_started: '\u25CB', // ○ nothing done yet
+  in_progress: '\u25D0', // ◐ part way
+  completed: '\u2713', // ✓ finished
 }
 
-export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
+export function ChildHomePage({
+  client,
+  childName,
+  onOpenLesson,
+  onOpenProgress,
+}: Props) {
   const [chapters, setChapters] = useState<Chapter[]>([])
   const [tasks, setTasks] = useState<Assignment[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -33,7 +47,6 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
   }, [client])
 
   const byLesson = new Map(tasks.map((t) => [t.lesson_id, t]))
-  const totalQuestions = chapters.reduce((sum, c) => sum + c.item_count, 0)
 
   function open(lessonId: string) {
     void audio.unlock()
@@ -44,63 +57,67 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
   return (
     <div className="screen">
       <div className="topbar">
-        <div>
-          <h1 className="title">Hello, {childName}</h1>
-          <p className="subtitle">
-            {tasks.length > 0
-              ? 'Your teacher set you some tasks'
-              : `${chapters.length} chapters · ${totalQuestions} questions`}
-          </p>
-        </div>
+        <h1 className="title">{childName}</h1>
+        <button
+          onClick={() => {
+            void audio.unlock()
+            audio.play('tap')
+            onOpenProgress()
+          }}
+          aria-label="My progress"
+        >
+          <span aria-hidden="true">{'\u2B50'}</span> My progress
+        </button>
       </div>
 
       {error && <div className="feedback wrong">{error}</div>}
 
       {tasks.length > 0 && (
         <div className="card">
-          <h2 className="section-head">Your tasks</h2>
-          <div style={{ display: 'grid', gap: 'var(--s3)' }}>
+          <h2 className="section-head" aria-label="Tasks from your teacher">
+            <span aria-hidden="true">{'\u{1F4CB}'}</span> Tasks
+          </h2>
+          <div style={{ display: 'grid', gap: 'var(--s2)' }}>
             {tasks.map((task) => (
-              <div
+              <button
                 key={task.assignment_id}
+                onClick={() => open(task.lesson_id)}
+                aria-label={`${task.lesson_title}, ${task.solved} of ${task.total} done`}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: 'var(--s3)',
-                  flexWrap: 'wrap',
-                  padding: '10px 0',
+                  minHeight: 84,
+                  textAlign: 'left',
                 }}
               >
                 <span
-                  className="badge"
+                  aria-hidden="true"
                   style={{
-                    background:
+                    fontSize: 30,
+                    lineHeight: 1,
+                    color:
                       task.status === 'completed'
                         ? 'var(--success)'
                         : task.status === 'in_progress'
                           ? 'var(--primary)'
-                          : 'var(--surface)',
-                    color:
-                      task.status === 'completed'
-                        ? 'var(--success-ink)'
-                        : task.status === 'in_progress'
-                          ? 'var(--primary-ink)'
-                          : 'var(--ink)',
-                    borderColor:
-                      task.status === 'not_started' ? 'var(--border-strong)' : 'transparent',
+                          : 'var(--ink-muted)',
                   }}
                 >
-                  {STATUS_LABEL[task.status]} {task.solved}/{task.total}
+                  {STATUS_SYMBOL[task.status]}
                 </span>
-                <strong style={{ fontSize: 22 }}>{task.lesson_title}</strong>
-                {task.note && <span className="muted">{task.note}</span>}
-                <button
-                  style={{ minHeight: 64, minWidth: 96, marginLeft: 'auto' }}
-                  onClick={() => open(task.lesson_id)}
-                >
-                  Start
-                </button>
-              </div>
+                <span style={{ display: 'grid', gap: 2 }}>
+                  <strong style={{ fontSize: 22 }}>{task.lesson_title}</strong>
+                  <span className="muted mono" style={{ fontSize: 16 }}>
+                    {task.solved}/{task.total}
+                  </span>
+                </span>
+                {task.note && (
+                  <span className="muted" style={{ marginLeft: 'auto', fontSize: 16 }}>
+                    {task.note}
+                  </span>
+                )}
+              </button>
             ))}
           </div>
         </div>
@@ -108,11 +125,13 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
 
       {/* one block per curriculum chapter, in the order the teacher set out */}
       {chapters.map((chapter) => (
-        <section key={chapter.chapter_id} style={{ display: 'grid', gap: 'var(--s3)' }}>
+        <section key={chapter.chapter_id} style={{ display: 'grid', gap: 'var(--s2)' }}>
           <div className="chapter-head">
-            <span className="chapter-number">Chapter {chapter.number}</span>
+            <span className="chapter-number" aria-hidden="true">
+              {chapter.number}
+            </span>
             <h2>{chapter.title}</h2>
-            <span className="muted">{chapter.item_count} questions</span>
+            <span className="muted mono">{chapter.item_count}</span>
           </div>
 
           <div className="lesson-grid">
@@ -129,20 +148,21 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
                 >
                   {task && (
                     <span
-                      className="badge"
+                      aria-hidden="true"
                       style={{
-                        background: 'var(--primary)',
-                        color: 'var(--primary-ink)',
-                        borderColor: 'transparent',
-                        fontSize: 14,
+                        fontSize: 22,
+                        color:
+                          task.status === 'completed'
+                            ? 'var(--success)'
+                            : 'var(--primary)',
                       }}
                     >
-                      TASK · {STATUS_LABEL[task.status]}
+                      {STATUS_SYMBOL[task.status]}
                     </span>
                   )}
                   <span className="skill">{lesson.skill}</span>
                   <span className="name">{lesson.title}</span>
-                  <span className="muted">{lesson.item_count} questions</span>
+                  <span className="muted mono">{lesson.item_count}</span>
                 </button>
               )
             })}
