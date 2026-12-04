@@ -94,9 +94,12 @@ marker only needs to see each quality attribute actually happen.
 5. Set throttling back to **No throttling** / **Online**.
 6. Wait ~3 seconds — the badge turns to **Connected** and the count clears.
 7. Sign out → **Teacher sign in** → type `admin` / `admin123` → sign in.
-   Point out the completion column: Mei Ling shows `2 of 13 (15%)` and
-   `shapes 2/4 (50%)` — the two answers that were queued offline are already
-   counted, because the dashboard refreshes itself every five seconds.
+   Point at Mei Ling's row: the two answers that were queued offline are
+   already counted in her chapters and points, because the dashboard refreshes
+   itself every five seconds.
+8. **Do not operate** "Set a task" or "Give a reward". They are on screen; say
+   one sentence about them and move on. They are features from Assignment 1,
+   not one of the four quality attributes, and the video has no time for them.
 
 **Say:**
 
@@ -104,8 +107,10 @@ marker only needs to see each quality attribute actually happen.
 > tablet, and because the next question is prefetched, the activity does not
 > stall. Watch the badge. Two answers saved. Now we restore the network: the
 > queue drains automatically, in order, without the child doing anything.
-> And here is the proof it really arrived — the teacher dashboard shows Mei Ling
-> with twenty points and two of two shapes solved."
+> And here is the proof it really arrived — the teacher dashboard already shows
+> Mei Ling's two answers, with her points updated.
+> The teacher can also set tasks and give rewards — we built those because
+> Assignment 1 specified them — but the point here is the sync."
 
 ---
 
