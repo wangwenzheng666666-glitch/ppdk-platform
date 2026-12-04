@@ -65,6 +65,15 @@ def _answer(client, headers, lesson_id: str, item_id: str) -> dict:
     return r.json()
 
 
+def _lesson_size(client, headers, lesson_id: str = "shapes") -> int:
+    """Question count straight from the API, so adding items cannot break tests."""
+    lesson = next(
+        l for l in client.get("/api/lessons", headers=headers).json()
+        if l["lesson_id"] == lesson_id
+    )
+    return lesson["item_count"]
+
+
 def _shapes(client, headers):
     """Answer every item of the shapes activity correctly, one attempt each."""
     lesson = next(
@@ -103,7 +112,7 @@ def test_teacher_can_assign_an_activity(client, teacher, child):
     assert body["lesson_id"] == "shapes"
     assert body["assigned_by"] == "admin"
     assert body["status"] == "not_started"
-    assert body["total"] == 4
+    assert body["total"] == _lesson_size(client, teacher)
 
 
 def test_child_sees_the_assigned_task(client, teacher, child):
@@ -251,7 +260,7 @@ def test_child_report_contains_progress_assignments_and_rewards(client, teacher,
         f"/api/dashboard/children/{CHILD_1}/report", headers=teacher
     ).json()
     assert report["name"]
-    assert report["per_lesson"]["shapes"]["solved"] == 4
+    assert report["per_lesson"]["shapes"]["solved"] == _lesson_size(client, teacher)
     assert report["percent"] > 0
     assert report["assignments"][0]["status"] == "completed"
     assert report["reward_history"][0]["points"] == 7
@@ -288,3 +297,134 @@ def test_a_child_cannot_read_reports(client, child):
 def test_report_for_unknown_child_is_404(client, teacher):
     r = client.get("/api/dashboard/children/child-999/report", headers=teacher)
     assert r.status_code == 404
+
+
+# --------------------------------------------------------------------- reset
+def test_teacher_can_clear_one_child(client, teacher, child):
+    """A teacher fixing a mistake should not need a database client."""
+    client.post(
+        "/api/dashboard/assignments", headers=teacher,
+        json={"child_id": CHILD_1, "lesson_id": "shapes"},
+    )
+    client.post(
+        "/api/dashboard/rewards", headers=teacher,
+        json={"child_id": CHILD_1, "points": 20, "reason": "Good"},
+    )
+    _shapes(client, child)
+
+    before = client.get("/api/dashboard/children", headers=teacher).json()
+    adi = next(r for r in before if r["child_id"] == CHILD_1)
+    assert adi["points"] > 0 and adi["solved_items"] > 0
+
+    r = client.post(
+        "/api/dashboard/reset", headers=teacher,
+        json={"child_id": CHILD_1, "confirm": True},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["scope"] == CHILD_1
+    assert body["answers_deleted"] > 0
+    assert body["assignments_deleted"] == 1
+
+    after = client.get("/api/dashboard/children", headers=teacher).json()
+    adi = next(r for r in after if r["child_id"] == CHILD_1)
+    assert adi["points"] == 0
+    assert adi["solved_items"] == 0
+    assert adi["percent"] == 0
+    assert adi["assigned_count"] == 0
+    assert adi["per_lesson"]["shapes"]["solved"] == 0
+
+
+def test_clearing_one_child_leaves_the_others_alone(client, teacher, child):
+    other = client.get("/api/lessons", headers=child).json()
+    assert other  # the activity list is reachable
+
+    # Mei Ling gets some progress of her own
+    from backend.tests.test_dashboard import _answer  # noqa: PLC0415
+
+    mei = client.post("/api/login/child", json={"user_id": "child-2"}).json()
+    mei_headers = {"Authorization": f"Bearer {mei['token']}"}
+    item = client.get("/api/lessons/shapes/items/0", headers=mei_headers).json()
+    _answer(client, mei_headers, "shapes", item["item_id"])
+
+    client.post(
+        "/api/dashboard/reset", headers=teacher,
+        json={"child_id": CHILD_1, "confirm": True},
+    )
+    rows = client.get("/api/dashboard/children", headers=teacher).json()
+    mei_row = next(r for r in rows if r["child_id"] == "child-2")
+    assert mei_row["solved_items"] == 1
+
+
+def test_reset_all_clears_every_child(client, teacher, child):
+    _shapes(client, child)
+    r = client.post(
+        "/api/dashboard/reset", headers=teacher,
+        json={"child_id": None, "confirm": True},
+    )
+    assert r.status_code == 200
+    assert r.json()["scope"] == "all"
+    rows = client.get("/api/dashboard/children", headers=teacher).json()
+    assert all(row["solved_items"] == 0 for row in rows)
+    assert all(row["points"] == 0 for row in rows)
+
+
+def test_reset_keeps_the_accounts(client, teacher):
+    client.post(
+        "/api/dashboard/reset", headers=teacher,
+        json={"child_id": None, "confirm": True},
+    )
+    # everyone can still sign in, and the teacher still can
+    assert client.post("/api/login/child", json={"user_id": CHILD_1}).status_code == 200
+    assert client.get("/api/dashboard/children", headers=teacher).status_code == 200
+
+
+def test_reset_requires_confirmation(client, teacher):
+    r = client.post("/api/dashboard/reset", headers=teacher, json={"child_id": None})
+    assert r.status_code == 400
+
+
+def test_a_child_cannot_clear_data(client, child):
+    r = client.post(
+        "/api/dashboard/reset", headers=child,
+        json={"child_id": CHILD_1, "confirm": True},
+    )
+    assert r.status_code == 403
+
+
+def test_reset_for_unknown_child_is_404(client, teacher):
+    r = client.post(
+        "/api/dashboard/reset", headers=teacher,
+        json={"child_id": "child-999", "confirm": True},
+    )
+    assert r.status_code == 404
+
+
+# ------------------------------------------------------------ the item bank
+def test_the_bank_offers_several_activities_with_enough_items(client, child):
+    lessons = client.get("/api/lessons", headers=child).json()
+    assert len(lessons) >= 4
+    for lesson in lessons:
+        assert lesson["item_count"] >= 8, lesson["lesson_id"]
+
+
+def test_there_is_a_listening_picture_activity(client, child):
+    lessons = {l["lesson_id"]: l for l in client.get("/api/lessons", headers=child).json()}
+    assert "picture" in lessons
+    assert lessons["picture"]["skill"] == "listening"
+
+    item = client.get("/api/lessons/picture/items/0", headers=child).json()
+    # the question asks about a picture, and the picture is shown
+    assert "picture" in item["prompt"].lower()
+    assert item["visual"]
+    # the answers are pictures too, so no reading is required
+    assert len(item["choices"]) == 3
+    assert all(choice["glyph"] for choice in item["choices"])
+
+
+def test_picture_choices_are_shuffled_between_items(client, child):
+    seen = set()
+    for index in range(3):
+        item = client.get(f"/api/lessons/picture/items/{index}", headers=child).json()
+        seen.add(tuple(c["value"] for c in item["choices"]))
+    assert len(seen) > 1, "the correct answer should not always sit in the same place"

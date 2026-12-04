@@ -135,3 +135,30 @@ def child_progress(child_id: str, user: User = Depends(require_teacher)) -> dict
         "per_lesson": data["per_lesson"],
         "items": data["recent_items"],
     }
+
+
+# --------------------------------------------------------------------- reset
+class ResetIn(BaseModel):
+    child_id: str | None = Field(default=None)
+    # a destructive call should not be reachable by a stray request
+    confirm: bool = Field(default=False)
+
+
+@router.post("/reset")
+def reset_data(body: ResetIn, user: User = Depends(require_teacher)) -> dict:
+    """Clear recorded answers, rewards and tasks (one child, or everyone).
+
+    Accounts and passwords are never touched. The caller must pass
+    ``confirm: true`` so that this cannot happen by accident.
+    """
+    if not body.confirm:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "refusing to delete data without confirm: true",
+        )
+    try:
+        return dashboard_service.reset(body.child_id)
+    except dashboard_service.UnknownChild:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, f"unknown child {body.child_id!r}"
+        )

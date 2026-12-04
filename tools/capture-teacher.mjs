@@ -122,6 +122,11 @@ async function main() {
   await sleep(2600)
   await shot(ws, '17-teacher-dashboard-full', true)
 
+  // ---- one child's per-question record ----
+  console.log('open record:', await clickByText(ws, 'View'))
+  await sleep(2200)
+  await shot(ws, '19-teacher-record', true)
+
   ws.close()
   console.log('done')
 }

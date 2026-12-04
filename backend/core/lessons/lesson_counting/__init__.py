@@ -28,6 +28,11 @@ class CountingLesson(Lesson):
         ("c-3", "How many ducks?", 1, (1, 2), "\U0001F986"),
         ("c-4", "How many balloons?", 4, (3, 4), "\U0001F388"),
         ("c-5", "How many cakes?", 2, (2, 4), "\U0001F370"),
+        ("c-6", "How many flowers?", 5, (4, 5), "\U0001F338"),
+        ("c-7", "How many cars?", 3, (3, 5), "\U0001F697"),
+        ("c-8", "How many fish?", 6, (5, 6), "\U0001F41F"),
+        ("c-9", "How many pencils?", 4, (2, 4), "\u270F\uFE0F"),
+        ("c-10", "How many butterflies?", 5, (3, 5), "\U0001F98B"),
     )
 
     def __init__(self) -> None:

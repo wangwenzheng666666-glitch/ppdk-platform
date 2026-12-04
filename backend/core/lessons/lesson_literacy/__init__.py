@@ -22,6 +22,10 @@ class LiteracyLesson(Lesson):
         ("l-2", "Cat", "C", "T", "\U0001F431"),
         ("l-3", "Sun", "S", "N", "\u2600\uFE0F"),
         ("l-4", "Moon", "M", "W", "\U0001F319"),
+        ("l-5", "Fish", "F", "S", "\U0001F41F"),
+        ("l-6", "Dog", "D", "G", "\U0001F436"),
+        ("l-7", "Tree", "T", "R", "\U0001F333"),
+        ("l-8", "House", "H", "N", "\U0001F3E0"),
     )
 
     def __init__(self) -> None:

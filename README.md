@@ -53,15 +53,32 @@ client never asserts who it is.
 
 ### What it looks like
 
-| Sign in | Count the objects | Find a letter | Find a shape |
+| Sign in | Count the objects | Find a letter | What is in the picture? |
 |---|---|---|---|
-| ![sign in](evidence/01-sign-in.png) | ![counting](evidence/13-lesson-counting.png) | ![literacy](evidence/14-lesson-literacy.png) | ![shapes](evidence/15-lesson-shapes.png) |
+| ![sign in](evidence/01-sign-in.png) | ![counting](evidence/13-lesson-counting.png) | ![literacy](evidence/14-lesson-literacy.png) | ![picture](evidence/18-lesson-picture.png) |
 
 Every question carries something to look at, because our learners cannot read
 the prompt: the counting task shows exactly the objects to count, the literacy
-task shows a picture of the word, and the shapes task draws the shapes on the
-buttons. A backend test (`test_every_item_is_answerable_without_reading`)
-fails if a future activity is added without a visual or glyphs.
+task shows a picture of the word, the picture task asks about a picture and
+answers with pictures, and the shapes task draws the shapes on the buttons. A
+backend test (`test_every_item_is_answerable_without_reading`) fails if a future
+activity is added without a visual or glyphs.
+
+The question text sits **above** the picture, so a teacher looking over a
+shoulder reads the same words the child hears.
+
+### The activity bank
+
+| Activity | Skill | Questions | What the child does |
+|---|---|---|---|
+| Count the apples | numeracy | 10 | counts the objects on screen and picks the number |
+| First letter | literacy | 8 | hears a word, sees its picture, picks the first letter |
+| **What is in the picture?** | **listening** | 8 | **hears the question, sees a picture, picks the matching picture** |
+| Find the shape | cognitive | 8 | hears "find the circle" and picks the drawn shape |
+
+34 questions across four activities. Adding a fifth needs one folder under
+`backend/core/lessons/` and nothing else — the API, the dashboard and the
+sign-in screen all read the registry.
 
 | Feedback | Evidence panel |
 |---|---|
@@ -99,6 +116,31 @@ without relying on colour.
 The page refreshes every five seconds and has a manual **Refresh** button, so a
 teacher watching the dashboard sees answers arrive — including answers that were
 queued on a tablet while it was offline.
+
+**Record** on any row opens that child's answers question by question: which
+activity, the question as the child saw it, how many tries, whether it ended
+correct, the final answer and the time.
+
+![one child's record](evidence/19-teacher-record.png)
+
+### Clearing recorded data
+
+A demonstration needs a clean slate, and a teacher fixing a mistake needs the
+same for one child. **Clear recorded data** at the bottom of the dashboard
+removes answers, point totals, reward records and tasks — for one child or for
+everyone — after a second confirming click.
+
+Accounts and passwords are never touched, the request must carry
+`confirm: true`, and a child token is rejected. Note that the API itself allows
+this; it is a deliberate teacher capability, not an oversight.
+
+| Guard | Test |
+|---|---|
+| A teacher can clear one child | `test_teacher_can_clear_one_child` |
+| Other children keep their records | `test_clearing_one_child_leaves_the_others_alone` |
+| Clearing everyone leaves accounts intact | `test_reset_keeps_the_accounts` |
+| A missing `confirm` is refused | `test_reset_requires_confirmation` |
+| A child cannot clear data | `test_a_child_cannot_clear_data` |
 
 > Fixed in review: the dashboard previously showed `solved / attempted`, which
 > read as "1 of 1" for a child who had answered one question out of five. It now

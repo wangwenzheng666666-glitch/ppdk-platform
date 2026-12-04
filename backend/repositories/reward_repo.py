@@ -50,3 +50,13 @@ def all_rewards() -> list[RewardEntry]:
             "SELECT child_id, points, updated_at FROM rewards ORDER BY points DESC"
         ).fetchall()
     return [RewardEntry(r["child_id"], r["points"], r["updated_at"]) for r in rows]
+
+
+def clear(child_id: str | None = None) -> int:
+    """Delete point totals; every child when ``child_id`` is None."""
+    with connect() as conn:
+        if child_id is None:
+            cur = conn.execute("DELETE FROM rewards")
+        else:
+            cur = conn.execute("DELETE FROM rewards WHERE child_id=?", (child_id,))
+        return cur.rowcount

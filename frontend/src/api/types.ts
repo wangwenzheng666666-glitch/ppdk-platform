@@ -106,6 +106,8 @@ export interface ChildReport {
   recent_items: Array<{
     lesson_id: string
     item_id: string
+    /** the question text, so a teacher does not read an internal id */
+    prompt: string
     attempts: number
     solved: boolean
     final_answer: string | null

@@ -22,6 +22,10 @@ class ShapesLesson(Lesson):
         ("s-2", "Find the square", "square"),
         ("s-3", "Find the triangle", "triangle"),
         ("s-4", "Find the circle", "circle"),
+        ("s-5", "Find the square", "square"),
+        ("s-6", "Find the triangle", "triangle"),
+        ("s-7", "Find the circle", "circle"),
+        ("s-8", "Find the square", "square"),
     )
 
     _ALL = ("circle", "square", "triangle")

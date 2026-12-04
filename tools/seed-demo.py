@@ -96,10 +96,10 @@ def main() -> None:
              token=teacher)
         print(f"assigned {lesson_id} -> {child_id}")
 
-    # progress: Adi finishes shapes, answers two counting items (leaving the
-    # first one so the capture scripts can answer it live and award 10 points);
-    # Mei Ling answers one shape
-    print("Adi answered", answer_first("shapes", "child-1", 4), "shapes items")
+    # progress: Adi finishes shapes (so one task shows as completed), answers two
+    # counting items while leaving the first for the live capture; Mei Ling one
+    print("Adi answered",
+          answer_first("shapes", "child-1", 99), "shapes items (all of them)")
     print("Adi answered", answer_first("counting", "child-1", 2, start=1),
           "counting items")
     print("Mei Ling answered", answer_first("shapes", "child-2", 1), "shapes items")

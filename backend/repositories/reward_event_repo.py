@@ -64,6 +64,15 @@ def recent(limit: int = 20) -> list[RewardEvent]:
     return [_row(r) for r in rows]
 
 
+def clear(child_id: str | None = None) -> int:
+    """Delete rows; every child when `child_id` is None."""
+    with connect() as conn:
+        if child_id is None:
+            cur = conn.execute("DELETE FROM reward_events")
+        else:
+            cur = conn.execute("DELETE FROM reward_events WHERE child_id=?", (child_id,))
+        return cur.rowcount
+
 def _row(row) -> RewardEvent:
     return RewardEvent(
         event_id=row["event_id"],

@@ -104,6 +104,7 @@ async function main() {
     ['Count the apples', '13-lesson-counting'],
     ['First letter', '14-lesson-literacy'],
     ['Find the shape', '15-lesson-shapes'],
+    ['What is in the picture?', '18-lesson-picture'],
   ]
 
   for (const [title, name] of wanted) {

@@ -83,6 +83,15 @@ def remove(child_id: str, lesson_id: str) -> bool:
         return cur.rowcount > 0
 
 
+def clear(child_id: str | None = None) -> int:
+    """Delete rows; every child when `child_id` is None."""
+    with connect() as conn:
+        if child_id is None:
+            cur = conn.execute("DELETE FROM assignments")
+        else:
+            cur = conn.execute("DELETE FROM assignments WHERE child_id=?", (child_id,))
+        return cur.rowcount
+
 def _row(row) -> Assignment:
     return Assignment(
         assignment_id=row["assignment_id"],

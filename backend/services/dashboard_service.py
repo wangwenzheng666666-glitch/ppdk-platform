@@ -13,6 +13,7 @@ from __future__ import annotations
 from ..core import registry
 from ..repositories import (
     assignment_repo,
+    progress_repo,
     reward_event_repo,
     reward_repo,
     user_repo,
@@ -155,6 +156,16 @@ def children_overview() -> list[dict]:
     return rows
 
 
+def _prompt_index() -> dict[tuple[str, str], str]:
+    """item id -> the question a teacher would recognise, for every activity."""
+    index: dict[tuple[str, str], str] = {}
+    for lesson in registry.all_lessons():
+        for i in range(lesson.item_count):
+            item = lesson.item(i)
+            index[(lesson.lesson_id, item.item_id)] = item.prompt
+    return index
+
+
 def report(child_id: str) -> dict:
     """Everything a teacher report needs about one child."""
     _require_child(child_id)
@@ -163,6 +174,7 @@ def report(child_id: str) -> dict:
     per_lesson = progress_service.summary(child_id)
     overall = progress_service.overall(child_id)
     entries = progress_service.for_child(child_id)
+    prompts = _prompt_index()
 
     recent_items = sorted(
         entries, key=lambda e: e.updated_at or "", reverse=True
@@ -181,6 +193,8 @@ def report(child_id: str) -> dict:
             {
                 "lesson_id": e.lesson_id,
                 "item_id": e.item_id,
+                # a teacher reads "How many apples?", not "c-1"
+                "prompt": prompts.get((e.lesson_id, e.item_id), e.item_id),
                 "attempts": e.attempts,
                 "solved": e.solved,
                 "final_answer": e.final_answer,
@@ -221,4 +235,26 @@ def summary_report() -> dict:
             }
             for e in reward_event_repo.recent(10)
         ],
+    }
+
+
+# --------------------------------------------------------------------------
+# data reset
+# --------------------------------------------------------------------------
+def reset(child_id: str | None = None) -> dict:
+    """Clear recorded answers, rewards and tasks.
+
+    A demonstration needs a clean slate — "reset the demo" — and a teacher
+    fixing a mistake needs the same thing for one child. Accounts are never
+    removed: this deletes what was recorded *about* a child, not the child.
+    """
+    if child_id is not None:
+        _require_child(child_id)
+
+    return {
+        "scope": child_id or "all",
+        "answers_deleted": progress_repo.clear(child_id),
+        "rewards_deleted": reward_repo.clear(child_id),
+        "reward_events_deleted": reward_event_repo.clear(child_id),
+        "assignments_deleted": assignment_repo.clear(child_id),
     }

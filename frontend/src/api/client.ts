@@ -175,6 +175,25 @@ export class ApiClient {
     )
   }
 
+  /**
+   * Clear recorded answers, rewards and tasks.
+   *
+   * Accounts are never removed. ``childId`` null means every child, which is
+   * what "reset the demo" needs.
+   */
+  resetData(childId: string | null): Promise<{
+    scope: string
+    answers_deleted: number
+    rewards_deleted: number
+    reward_events_deleted: number
+    assignments_deleted: number
+  }> {
+    return this.request('/api/dashboard/reset', {
+      method: 'POST',
+      body: JSON.stringify({ child_id: childId, confirm: true }),
+    })
+  }
+
   // ------------------------------------------------------------- writing
   /**
    * Submit one answer.

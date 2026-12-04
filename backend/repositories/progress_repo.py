@@ -62,6 +62,16 @@ def list_for_child(child_id: str) -> list[ProgressEntry]:
     return [_row(r) for r in rows]
 
 
+def clear(child_id: str | None = None) -> int:
+    """Delete recorded answers; every child when ``child_id`` is None."""
+    with connect() as conn:
+        if child_id is None:
+            cur = conn.execute("DELETE FROM progress")
+        else:
+            cur = conn.execute("DELETE FROM progress WHERE child_id=?", (child_id,))
+        return cur.rowcount
+
+
 def _row(row) -> ProgressEntry:
     return ProgressEntry(
         child_id=row["child_id"],

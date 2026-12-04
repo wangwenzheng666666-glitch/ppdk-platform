@@ -251,13 +251,7 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
 
       {item && (
         <div className="stage">
-          {/* the stimulus: what the question is actually about */}
-          {item.visual && (
-            <div className="prompt-visual" aria-hidden="true">
-              {item.visual}
-            </div>
-          )}
-
+          {/* the question first, then the picture it refers to */}
           <div className="prompt-row">
             <h2 className="prompt">{item.prompt}</h2>
             <button
@@ -268,6 +262,12 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
               {'\u{1F50A}'}
             </button>
           </div>
+
+          {item.visual && (
+            <div className="prompt-visual" aria-hidden="true">
+              {item.visual}
+            </div>
+          )}
 
           {ttsNotice && (
             <p

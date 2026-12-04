@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { ApiClient } from '../api/client'
-import type { ChildRow, LessonSummary, SummaryReport } from '../api/types'
+import type {
+  ChildReport,
+  ChildRow,
+  LessonSummary,
+  SummaryReport,
+} from '../api/types'
 import { avatarSrc } from '../avatar'
 
 interface Props {
@@ -69,6 +74,11 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
   const [rewardReason, setRewardReason] = useState('')
   const [busy, setBusy] = useState(false)
 
+  // "view answers" and "clear data"
+  const [detail, setDetail] = useState<ChildReport | null>(null)
+  const [resetScope, setResetScope] = useState('all')
+  const [confirmingReset, setConfirmingReset] = useState(false)
+
   async function refresh() {
     setLoading(true)
     try {
@@ -120,8 +130,7 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
     }
   }
 
-  async function submitReward(e: React.FormEvent) {
-    e.preventDefault()
+  async function submitReward(e: React.FormEvent) {    e.preventDefault()
     if (!rewardChild || !rewardReason.trim() || busy) return
     const points = Number(rewardPoints)
     if (!Number.isFinite(points) || points === 0) {
@@ -144,6 +153,48 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
       await refresh()
     } catch {
       setError('Could not give that reward.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Open the per-question record for one child. */
+  async function openDetail(childId: string) {
+    setNotice(null)
+    try {
+      setDetail(await client.childReport(childId))
+    } catch {
+      setError('Could not load that record.')
+    }
+  }
+
+  /** Two clicks, because deleting recorded work is not undoable. */
+  async function doReset() {
+    if (!confirmingReset) {
+      setConfirmingReset(true)
+      setNotice(null)
+      return
+    }
+    setBusy(true)
+    setConfirmingReset(false)
+    try {
+      const result = await client.resetData(
+        resetScope === 'all' ? null : resetScope,
+      )
+      const name =
+        resetScope === 'all'
+          ? 'all children'
+          : (rows.find((r) => r.child_id === resetScope)?.name ?? resetScope)
+      setNotice(
+        `Cleared ${name}: ${result.answers_deleted} answers, ` +
+          `${result.rewards_deleted} point totals, ` +
+          `${result.reward_events_deleted} reward records, ` +
+          `${result.assignments_deleted} tasks.`,
+      )
+      setDetail(null)
+      await refresh()
+    } catch {
+      setError('Could not clear the data.')
     } finally {
       setBusy(false)
     }
@@ -183,9 +234,10 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
             <tr>
               <th>Child</th>
               <th>Points</th>
-              <th style={{ width: '24%' }}>Completion</th>
+              <th style={{ width: '22%' }}>Completion</th>
               <th>Tasks</th>
               <th>Per activity</th>
+              <th>Record</th>
             </tr>
           </thead>
           <tbody>
@@ -217,11 +269,19 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
                     .map(([id, v]) => `${id} ${v.solved}/${v.total}`)
                     .join('  \u00b7  ')}
                 </td>
+                <td>
+                  <button
+                    style={{ minHeight: 48, minWidth: 84, fontSize: 15 }}
+                    onClick={() => void openDetail(row.child_id)}
+                  >
+                    View
+                  </button>
+                </td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={5} className="muted">
+                <td colSpan={6} className="muted">
                   No children found.
                 </td>
               </tr>
@@ -407,6 +467,183 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
         ) : (
           <p className="muted">No manual rewards given yet.</p>
         )}
+      </div>
+
+      {/* ---------------- one child's answers ---------------- */}
+      {detail && (
+        <div className="card">
+          <h2 className="section-head">
+            Record &mdash; {detail.name}
+            <button
+              style={{ marginLeft: 'auto', minHeight: 48, minWidth: 84, fontSize: 15 }}
+              onClick={() => setDetail(null)}
+            >
+              Close
+            </button>
+          </h2>
+
+          <p className="muted" style={{ marginTop: 0 }}>
+            {detail.points} points &middot; {detail.solved_items} of{' '}
+            {detail.total_items} questions answered correctly ({detail.percent}%)
+          </p>
+
+          <h3 className="section-head section-head--muted">Per activity</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Activity</th>
+                <th>Answered correctly</th>
+                <th>Attempts recorded</th>
+                <th>Completion</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(detail.per_lesson).map(([id, v]) => (
+                <tr key={id}>
+                  <td style={{ fontWeight: 600 }}>{id}</td>
+                  <td className="mono">
+                    {v.solved}/{v.total}
+                  </td>
+                  <td className="mono">{v.attempted}</td>
+                  <td>
+                    <Bar percent={v.percent} label={`${v.percent}%`} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className="divider" />
+
+          <h3 className="section-head section-head--muted">
+            Latest 10 questions answered
+          </h3>
+          {detail.recent_items.length > 0 ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th>Question</th>
+                  <th>Tries</th>
+                  <th>Result</th>
+                  <th>Final answer</th>
+                  <th>When</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.recent_items.map((it) => (
+                  <tr key={`${it.lesson_id}-${it.item_id}`}>
+                    <td className="mono">{it.lesson_id}</td>
+                    <td>{it.prompt}</td>
+                    <td className="mono">{it.attempts}</td>
+                    <td>
+                      <span
+                        className="badge"
+                        style={{
+                          background: it.solved ? 'var(--success)' : 'var(--surface)',
+                          color: it.solved ? 'var(--success-ink)' : 'var(--ink)',
+                          borderColor: it.solved ? 'transparent' : 'var(--border-strong)',
+                        }}
+                      >
+                        {it.solved ? 'correct' : 'not solved'}
+                      </span>
+                    </td>
+                    <td className="mono">{it.final_answer ?? '\u2014'}</td>
+                    <td className="mono" style={{ fontSize: 14 }}>
+                      {it.updated_at}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="muted">No answers recorded yet.</p>
+          )}
+
+          {detail.reward_history.length > 0 && (
+            <>
+              <div className="divider" />
+              <h3 className="section-head section-head--muted">Rewards given</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Points</th>
+                    <th>Reason</th>
+                    <th>By</th>
+                    <th>When</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.reward_history.map((e, i) => (
+                    <tr key={`${e.awarded_at}-${i}`}>
+                      <td className="mono" style={{ fontWeight: 700 }}>
+                        {e.points > 0 ? `+${e.points}` : e.points}
+                      </td>
+                      <td>{e.reason}</td>
+                      <td className="muted">{e.awarded_by}</td>
+                      <td className="mono" style={{ fontSize: 14 }}>
+                        {e.awarded_at}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ---------------- clear data ---------------- */}
+      <div className="card card--sunken">
+        <h2 className="section-head section-head--muted">Clear recorded data</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Removes answers, points, reward records and tasks. Children&apos;s
+          accounts and passwords are kept. This cannot be undone.
+        </p>
+        <div
+          style={{
+            display: 'flex',
+            gap: 'var(--s3)',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+          }}
+        >
+          <label className="field" style={{ minWidth: 260 }}>
+            <span>Scope</span>
+            <select
+              value={resetScope}
+              onChange={(e) => {
+                setResetScope(e.target.value)
+                setConfirmingReset(false)
+              }}
+            >
+              <option value="all">All children</option>
+              {rows.map((r) => (
+                <option key={r.child_id} value={r.child_id}>
+                  {r.name} only
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className={confirmingReset ? 'primary' : undefined}
+            disabled={busy}
+            onClick={() => void doReset()}
+            style={{ minWidth: 240 }}
+          >
+            {confirmingReset ? 'Tap again to confirm' : 'Clear recorded data'}
+          </button>
+          {confirmingReset && (
+            <button
+              type="button"
+              onClick={() => setConfirmingReset(false)}
+              style={{ minHeight: 48 }}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </div>
 
       <p className="muted" style={{ marginTop: 'auto', fontSize: 16 }}>

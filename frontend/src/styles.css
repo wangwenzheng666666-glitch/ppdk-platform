@@ -584,6 +584,11 @@ tbody tr:hover td {
   background: var(--surface-sunken);
 }
 
+/* first column holds a name or a short label; never let it wrap mid-name */
+.card td:first-child {
+  white-space: nowrap;
+}
+
 /* ---------- form controls ---------- */
 .field {
   display: grid;
