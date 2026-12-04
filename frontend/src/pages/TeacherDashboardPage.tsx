@@ -289,8 +289,12 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
       { label: string; order: number; items: LessonSummary[] }
     >()
     for (const lesson of lessons) {
+      const isOwn = lesson.chapter_id === 'ch-0'
       const group = groups.get(lesson.chapter_id) ?? {
-        label: `Chapter ${lesson.chapter_order} · ${lesson.chapter_title}`,
+        // the teacher's own chapter is not a numbered curriculum chapter
+        label: isOwn
+          ? lesson.chapter_title
+          : `Chapter ${lesson.chapter_order} · ${lesson.chapter_title}`,
         order: lesson.chapter_order,
         items: [],
       }

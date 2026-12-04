@@ -547,6 +547,32 @@ def test_a_teacher_can_delete_a_question(client, teacher, child):
     )
 
 
+def test_the_builtin_chapters_keep_their_numbers(client, teacher, child):
+    """Writing a question must not renumber 'Chapter 1 - Numbers'."""
+    before = client.get("/api/lessons/chapters", headers=child).json()
+    numbers_before = {c["chapter_id"]: c["number"] for c in before}
+
+    client.post(
+        "/api/dashboard/questions", headers=teacher,
+        json={
+            "prompt": "Does the numbering hold?",
+            "answer": "Yes",
+            "distractor_a": "No",
+            "distractor_b": "Maybe",
+        },
+    )
+
+    after = client.get("/api/lessons/chapters", headers=child).json()
+    for chapter in after:
+        if chapter["chapter_id"] in numbers_before:
+            assert chapter["number"] == numbers_before[chapter["chapter_id"]], (
+                f"{chapter['title']} was renumbered by a teacher's question"
+            )
+
+    own = next(c for c in after if c["chapter_id"] == "ch-0")
+    assert own["number"] == len(after), "the teacher's chapter comes last"
+
+
 def test_a_child_cannot_write_questions(client, child):
     r = client.post(
         "/api/dashboard/questions", headers=child,

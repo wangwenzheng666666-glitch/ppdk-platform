@@ -35,7 +35,10 @@ class TeacherQuestionsLesson(Lesson):
     lesson_id = "teacher"
     chapter_id = "ch-0"
     chapter_title = "From your teacher"
-    chapter_order = 0
+    # last, not first: inserting it at the top renumbered the built-in chapters,
+    # so "Chapter 1 - Numbers" silently became "Chapter 2" the moment a teacher
+    # wrote a question. Its own place at the end keeps those numbers stable.
+    chapter_order = 90
     lesson_order = 10
     title = "Questions from your teacher"
     skill = "teacher"

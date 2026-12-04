@@ -81,8 +81,9 @@ the curriculum, rather than as one flat list.
 | **3 · Shapes** | Find the shape | cognitive | 8 | hears "find the circle" and picks the drawn shape |
 | | Find the same shape | cognitive | 8 | sees a shape and picks its match |
 
-50 questions across three chapters and six activities, plus a fourth chapter
-that holds **the teacher's own questions** (see below).
+50 questions across three chapters and six activities, plus a **fourth chapter
+that comes last** and holds the teacher's own questions — last so that writing
+one never renumbers "Chapter 1 · Numbers".
 
 Chapters and the order inside them are declared on the lesson class
 (`chapter_id`, `chapter_title`, `chapter_order`, `lesson_order`), so adding a
