@@ -205,6 +205,24 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
       ? 0
       : Math.round(rows.reduce((sum, r) => sum + r.percent, 0) / rows.length)
 
+  // the activity picker is grouped the same way the child's screen is
+  const lessonGroups = (() => {
+    const groups = new Map<
+      string,
+      { title: string; order: number; items: LessonSummary[] }
+    >()
+    for (const lesson of lessons) {
+      const group = groups.get(lesson.chapter_id) ?? {
+        title: lesson.chapter_title,
+        order: lesson.chapter_order,
+        items: [],
+      }
+      group.items.push(lesson)
+      groups.set(lesson.chapter_id, group)
+    }
+    return [...groups.values()].sort((a, b) => a.order - b.order)
+  })()
+
   return (
     <div className="screen">
       <div className="topbar">
@@ -320,10 +338,17 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
                 value={assignLesson}
                 onChange={(e) => setAssignLesson(e.target.value)}
               >
-                {lessons.map((l) => (
-                  <option key={l.lesson_id} value={l.lesson_id}>
-                    {l.title} ({l.item_count} questions)
-                  </option>
+                {lessonGroups.map((group, index) => (
+                  <optgroup
+                    key={group.title}
+                    label={`Chapter ${index + 1} · ${group.title}`}
+                  >
+                    {group.items.map((lesson) => (
+                      <option key={lesson.lesson_id} value={lesson.lesson_id}>
+                        {lesson.title} ({lesson.item_count} questions)
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
             </label>

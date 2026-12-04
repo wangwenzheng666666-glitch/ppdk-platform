@@ -74,13 +74,25 @@ class LessonInfo:
 class Lesson(ABC):
     """Abstract base class for one learning activity.
 
-    Subclasses declare three class attributes and implement three methods.
-    No other coupling to the rest of the system is allowed.
+    Subclasses declare their identity and chapter, then implement three
+    methods. No other coupling to the rest of the system is allowed.
+
+    A *chapter* is the curriculum grouping a teacher thinks in: the practice
+    screen lists "Chapter 1 · Numbers" and the activities inside it, rather than
+    one flat list of every activity in the product.
     """
 
     lesson_id: ClassVar[str]
     title: ClassVar[str]
     skill: ClassVar[str]
+
+    # curriculum grouping; the defaults keep a bare-bones lesson working
+    chapter_id: ClassVar[str] = "ch-1"
+    chapter_title: ClassVar[str] = "Chapter 1"
+    chapter_order: ClassVar[int] = 1
+    # position inside the chapter, so teaching order does not depend on the
+    # alphabetical order of lesson ids
+    lesson_order: ClassVar[int] = 50
 
     # -- read side ---------------------------------------------------------
     @property

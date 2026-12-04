@@ -5,6 +5,25 @@ export interface LessonSummary {
   title: string
   skill: string
   item_count: number
+  chapter_id: string
+  chapter_title: string
+  chapter_order: number
+}
+
+/** A curriculum grouping of activities, as the practice screen shows them. */
+export interface Chapter {
+  chapter_id: string
+  title: string
+  number: number
+  order: number
+  item_count: number
+  lessons: Array<{
+    lesson_id: string
+    title: string
+    skill: string
+    item_count: number
+    lesson_order: number
+  }>
 }
 
 export interface Choice {

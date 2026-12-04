@@ -49,11 +49,12 @@ describe('screens render', () => {
   it('child home greets the child by name', () => {
     const body = text(
       renderToString(
-        <ChildHomePage client={stubClient()} childName="Aiman" onOpenLesson={() => {}} />,
+        <ChildHomePage client={stubClient()} childName="Adi" onOpenLesson={() => {}} />,
       ),
     )
-    expect(body).toContain('Hello, Aiman')
-    expect(body).toContain('Pick something to practise')
+    expect(body).toContain('Hello, Adi')
+    // chapters arrive in an effect, so a server render only promises the
+    // greeting; the grouping itself is tested against the API
   })
 
   it('activity screen shows a loading state before the item arrives', () => {

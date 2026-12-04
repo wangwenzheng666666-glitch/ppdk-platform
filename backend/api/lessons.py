@@ -13,16 +13,29 @@ router = APIRouter(prefix="/api/lessons", tags=["lessons"])
 
 @router.get("")
 def list_lessons(user: User = Depends(current_user)) -> list[dict]:
-    """Every discovered activity, with its item count."""
+    """Every discovered activity, with its item count and its chapter."""
     return [
         {
             "lesson_id": lesson.lesson_id,
             "title": lesson.title,
             "skill": lesson.skill,
             "item_count": lesson.item_count,
+            "chapter_id": lesson.chapter_id,
+            "chapter_title": lesson.chapter_title,
+            "chapter_order": lesson.chapter_order,
         }
         for lesson in registry.all_lessons()
     ]
+
+
+@router.get("/chapters")
+def list_chapters(user: User = Depends(current_user)) -> list[dict]:
+    """The curriculum grouping the practice screen shows.
+
+    Returned separately from the flat list so a client can render either a
+    chapter view or a flat picker without reassembling the structure itself.
+    """
+    return registry.chapters()
 
 
 @router.get("/{lesson_id}/items/{index}")
@@ -39,6 +52,8 @@ def get_item(lesson_id: str, index: int, user: User = Depends(current_user)) -> 
     return {
         "lesson_id": lesson.lesson_id,
         "lesson_title": lesson.title,
+        "chapter_id": lesson.chapter_id,
+        "chapter_title": lesson.chapter_title,
         "index": index,
         "item_count": lesson.item_count,
         "item_id": item.item_id,

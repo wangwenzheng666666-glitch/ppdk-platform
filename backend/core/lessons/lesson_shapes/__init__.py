@@ -13,6 +13,10 @@ from ...registry import register
 @register
 class ShapesLesson(Lesson):
     lesson_id = "shapes"
+    chapter_id = "ch-3"
+    chapter_title = "Shapes"
+    chapter_order = 3
+    lesson_order = 10
     title = "Find the shape"
     skill = "cognitive"
 

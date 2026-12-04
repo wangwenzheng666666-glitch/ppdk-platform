@@ -69,16 +69,26 @@ shoulder reads the same words the child hears.
 
 ### The activity bank
 
-| Activity | Skill | Questions | What the child does |
-|---|---|---|---|
-| Count the apples | numeracy | 10 | counts the objects on screen and picks the number |
-| First letter | literacy | 8 | hears a word, sees its picture, picks the first letter |
-| **What is in the picture?** | **listening** | 8 | **hears the question, sees a picture, picks the matching picture** |
-| Find the shape | cognitive | 8 | hears "find the circle" and picks the drawn shape |
+The practice screen is organised by **chapter**, the way a teacher thinks about
+the curriculum, rather than as one flat list.
 
-34 questions across four activities. Adding a fifth needs one folder under
-`backend/core/lessons/` and nothing else — the API, the dashboard and the
-sign-in screen all read the registry.
+| Chapter | Activity | Skill | Questions | What the child does |
+|---|---|---|---|---|
+| **1 · Numbers** | Count the apples | numeracy | 10 | counts the objects on screen and picks the number |
+| | How many altogether? | numeracy | 8 | counts two groups and picks the total |
+| **2 · Words and sounds** | First letter | literacy | 8 | hears a word, sees its picture, picks the first letter |
+| | What is in the picture? | listening | 8 | hears the question, sees a picture, picks the matching picture |
+| **3 · Shapes** | Find the shape | cognitive | 8 | hears "find the circle" and picks the drawn shape |
+| | Find the same shape | cognitive | 8 | sees a shape and picks its match |
+
+50 questions across three chapters and six activities.
+
+Chapters and the order inside them are declared on the lesson class
+(`chapter_id`, `chapter_title`, `chapter_order`, `lesson_order`), so adding a
+seventh activity is still one folder under `backend/core/lessons/` — the API,
+the child's screen and the teacher's task picker all read the registry. The
+`GET /api/lessons/chapters` endpoint returns the grouping; a test asserts every
+activity appears exactly once across the chapters.
 
 | Feedback | Evidence panel |
 |---|---|

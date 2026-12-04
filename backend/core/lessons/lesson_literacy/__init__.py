@@ -13,6 +13,10 @@ from ...registry import register
 @register
 class LiteracyLesson(Lesson):
     lesson_id = "literacy"
+    chapter_id = "ch-2"
+    chapter_title = "Words and sounds"
+    chapter_order = 2
+    lesson_order = 10
     title = "First letter"
     skill = "literacy"
 

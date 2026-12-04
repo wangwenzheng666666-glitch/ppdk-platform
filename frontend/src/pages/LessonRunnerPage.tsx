@@ -29,6 +29,17 @@ interface Props {
   onPendingChange: () => void
 }
 
+/**
+ * How many questions to fetch ahead.
+ *
+ * One is the minimum that keeps "Next" working, but it only survives a short
+ * outage: the child finishes the question on screen and the next one, then has
+ * nothing. Three ahead gives roughly four answerable questions with the network
+ * down. The cost is a few extra small requests as the child advances, which is
+ * the right trade for a classroom with unreliable Wi-Fi.
+ */
+const PREFETCH_AHEAD = 3
+
 export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: Props) {
   const [index, setIndex] = useState(0)
   const [item, setItem] = useState<Item | null>(null)
@@ -79,11 +90,14 @@ export function LessonRunnerPage({ client, lessonId, onExit, onPendingChange }: 
         const next = await client.getItem(lessonId, i)
         cache.current.set(i, next)
         if (mounted.current) setItem(next)
-        // best-effort prefetch of the following question
-        if (i + 1 < next.item_count && !cache.current.has(i + 1)) {
+        // fetch a few questions ahead, best effort: an outage should not stop
+        // the child at the question they are already on
+        for (let ahead = 1; ahead <= PREFETCH_AHEAD; ahead += 1) {
+          const target = i + ahead
+          if (target >= next.item_count || cache.current.has(target)) continue
           client
-            .getItem(lessonId, i + 1)
-            .then((ahead) => cache.current.set(i + 1, ahead))
+            .getItem(lessonId, target)
+            .then((item) => cache.current.set(target, item))
             .catch(() => undefined)
         }
       } catch {

@@ -226,3 +226,42 @@ def test_every_item_is_answerable_without_reading(client, child):
                 f"{lesson['lesson_id']}/{item['item_id']} offers neither a visual "
                 f"nor glyphs, so a non-reading child cannot answer it"
             )
+
+# ------------------------------------------------------------------ chapters
+def test_chapters_group_the_activities(client, child):
+    """The practice screen is organised by chapter, not one flat list."""
+    chapters = client.get("/api/lessons/chapters", headers=child).json()
+    assert len(chapters) >= 2, "a single chapter is not a grouping"
+
+    lessons = client.get("/api/lessons", headers=child).json()
+    seen: list[str] = []
+    for index, chapter in enumerate(chapters, start=1):
+        assert chapter["number"] == index, "chapters are numbered in display order"
+        assert chapter["title"]
+        assert chapter["lessons"], f"chapter {chapter['title']} has no activities"
+        assert chapter["item_count"] == sum(l["item_count"] for l in chapter["lessons"])
+        for lesson in chapter["lessons"]:
+            seen.append(lesson["lesson_id"])
+
+    # every activity appears exactly once across the chapters
+    assert sorted(seen) == sorted(l["lesson_id"] for l in lessons)
+
+
+def test_chapters_are_ordered_explicitly(client, child):
+    chapters = client.get("/api/lessons/chapters", headers=child).json()
+    orders = [c["order"] for c in chapters]
+    assert orders == sorted(orders), "chapter_order must drive the display order"
+    assert chapters[0]["title"] == "Numbers"
+    assert chapters[-1]["title"] == "Shapes"
+
+
+def test_a_lesson_reports_its_chapter(client, child):
+    lessons = client.get("/api/lessons", headers=child).json()
+    literacy = next(l for l in lessons if l["lesson_id"] == "literacy")
+    picture = next(l for l in lessons if l["lesson_id"] == "picture")
+    # language activities share a chapter; that is what makes the grouping real
+    assert literacy["chapter_id"] == picture["chapter_id"]
+    assert literacy["chapter_title"] == picture["chapter_title"]
+
+    item = client.get("/api/lessons/literacy/items/0", headers=child).json()
+    assert item["chapter_title"] == literacy["chapter_title"]

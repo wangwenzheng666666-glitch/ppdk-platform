@@ -15,6 +15,10 @@ from ...registry import register
 @register
 class PictureLesson(Lesson):
     lesson_id = "picture"
+    chapter_id = "ch-2"
+    chapter_title = "Words and sounds"
+    chapter_order = 2
+    lesson_order = 20
     title = "What is in the picture?"
     skill = "listening"
 

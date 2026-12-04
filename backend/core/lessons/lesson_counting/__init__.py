@@ -18,6 +18,10 @@ def _num_choices(*values: int) -> tuple[Choice, ...]:
 @register
 class CountingLesson(Lesson):
     lesson_id = "counting"
+    chapter_id = "ch-1"
+    chapter_title = "Numbers"
+    chapter_order = 1
+    lesson_order = 10
     title = "Count the apples"
     skill = "numeracy"
 

@@ -48,6 +48,41 @@ def all_lessons() -> list[Lesson]:
     return list(_REGISTRY.values())
 
 
+def chapters() -> list[dict]:
+    """Activities grouped into the curriculum chapters a teacher sees.
+
+    Ordering is explicit (``chapter_order``), so the practice screen never
+    depends on import order or on the directory name of a lesson package.
+    """
+    grouped: dict[str, dict] = {}
+    for lesson in all_lessons():
+        chapter = grouped.setdefault(
+            lesson.chapter_id,
+            {
+                "chapter_id": lesson.chapter_id,
+                "title": lesson.chapter_title,
+                "order": lesson.chapter_order,
+                "lessons": [],
+            },
+        )
+        chapter["lessons"].append(
+            {
+                "lesson_id": lesson.lesson_id,
+                "title": lesson.title,
+                "skill": lesson.skill,
+                "item_count": lesson.item_count,
+                "lesson_order": lesson.lesson_order,
+            }
+        )
+
+    ordered = sorted(grouped.values(), key=lambda c: (c["order"], c["chapter_id"]))
+    for number, chapter in enumerate(ordered, start=1):
+        chapter["number"] = number
+        chapter["item_count"] = sum(l["item_count"] for l in chapter["lessons"])
+        chapter["lessons"].sort(key=lambda l: l["lesson_order"])
+    return ordered
+
+
 def get(lesson_id: str) -> Lesson | None:
     discover()
     return _REGISTRY.get(lesson_id)

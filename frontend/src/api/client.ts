@@ -12,6 +12,7 @@ import { OfflineQueue, createDefaultQueue, type FlushReport } from './offlineQue
 import type {
   Assignment,
   AttemptOutcome,
+  Chapter,
   ChildReport,
   ChildRow,
   Item,
@@ -113,6 +114,11 @@ export class ApiClient {
   // ------------------------------------------------------------- reading
   listLessons(): Promise<LessonSummary[]> {
     return this.request<LessonSummary[]>('/api/lessons')
+  }
+
+  /** Activities grouped into the chapters the practice screen shows. */
+  listChapters(): Promise<Chapter[]> {
+    return this.request<Chapter[]>('/api/lessons/chapters')
   }
 
   getItem(lessonId: string, index: number): Promise<Item> {

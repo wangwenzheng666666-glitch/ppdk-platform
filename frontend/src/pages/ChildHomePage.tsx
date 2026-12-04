@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ApiClient } from '../api/client'
 import { audio } from '../audio/audioEngine'
-import type { Assignment, LessonSummary } from '../api/types'
+import type { Assignment, Chapter } from '../api/types'
 
 interface Props {
   client: ApiClient
@@ -16,14 +16,14 @@ const STATUS_LABEL: Record<Assignment['status'], string> = {
 }
 
 export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
-  const [lessons, setLessons] = useState<LessonSummary[]>([])
+  const [chapters, setChapters] = useState<Chapter[]>([])
   const [tasks, setTasks] = useState<Assignment[]>([])
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     client
-      .listLessons()
-      .then(setLessons)
+      .listChapters()
+      .then(setChapters)
       .catch(() => setError('Cannot load activities. Ask your teacher.'))
     // a teacher may have set new tasks since the last visit
     client
@@ -33,6 +33,13 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
   }, [client])
 
   const byLesson = new Map(tasks.map((t) => [t.lesson_id, t]))
+  const totalQuestions = chapters.reduce((sum, c) => sum + c.item_count, 0)
+
+  function open(lessonId: string) {
+    void audio.unlock()
+    audio.play('tap')
+    onOpenLesson(lessonId)
+  }
 
   return (
     <div className="screen">
@@ -42,7 +49,7 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
           <p className="subtitle">
             {tasks.length > 0
               ? 'Your teacher set you some tasks'
-              : 'Pick something to practise'}
+              : `${chapters.length} chapters · ${totalQuestions} questions`}
           </p>
         </div>
       </div>
@@ -89,11 +96,7 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
                 {task.note && <span className="muted">{task.note}</span>}
                 <button
                   style={{ minHeight: 64, minWidth: 96, marginLeft: 'auto' }}
-                  onClick={() => {
-                    void audio.unlock()
-                    audio.play('tap')
-                    onOpenLesson(task.lesson_id)
-                  }}
+                  onClick={() => open(task.lesson_id)}
                 >
                   Start
                 </button>
@@ -103,44 +106,49 @@ export function ChildHomePage({ client, childName, onOpenLesson }: Props) {
         </div>
       )}
 
-      <h2 className="section-head">Practise</h2>
+      {/* one block per curriculum chapter, in the order the teacher set out */}
+      {chapters.map((chapter) => (
+        <section key={chapter.chapter_id} style={{ display: 'grid', gap: 'var(--s3)' }}>
+          <div className="chapter-head">
+            <span className="chapter-number">Chapter {chapter.number}</span>
+            <h2>{chapter.title}</h2>
+            <span className="muted">{chapter.item_count} questions</span>
+          </div>
 
-      <div className="lesson-grid">
-        {lessons.map((lesson) => {
-          const task = byLesson.get(lesson.lesson_id)
-          return (
-            <button
-              key={lesson.lesson_id}
-              className="lesson-card"
-              onClick={() => {
-                void audio.unlock()
-                audio.play('tap')
-                onOpenLesson(lesson.lesson_id)
-              }}
-              aria-label={`${lesson.title}, ${lesson.item_count} questions${
-                task ? ', a task from your teacher' : ''
-              }`}
-            >
-              {task && (
-                <span
-                  className="badge"
-                  style={{
-                    background: 'var(--primary)',
-                    color: 'var(--primary-ink)',
-                    borderColor: 'transparent',
-                    fontSize: 14,
-                  }}
+          <div className="lesson-grid">
+            {chapter.lessons.map((lesson) => {
+              const task = byLesson.get(lesson.lesson_id)
+              return (
+                <button
+                  key={lesson.lesson_id}
+                  className="lesson-card"
+                  onClick={() => open(lesson.lesson_id)}
+                  aria-label={`${lesson.title}, ${lesson.item_count} questions${
+                    task ? ', a task from your teacher' : ''
+                  }`}
                 >
-                  TASK · {STATUS_LABEL[task.status]}
-                </span>
-              )}
-              <span className="skill">{lesson.skill}</span>
-              <span className="name">{lesson.title}</span>
-              <span className="muted">{lesson.item_count} questions</span>
-            </button>
-          )
-        })}
-      </div>
+                  {task && (
+                    <span
+                      className="badge"
+                      style={{
+                        background: 'var(--primary)',
+                        color: 'var(--primary-ink)',
+                        borderColor: 'transparent',
+                        fontSize: 14,
+                      }}
+                    >
+                      TASK · {STATUS_LABEL[task.status]}
+                    </span>
+                  )}
+                  <span className="skill">{lesson.skill}</span>
+                  <span className="name">{lesson.title}</span>
+                  <span className="muted">{lesson.item_count} questions</span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }
