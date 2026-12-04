@@ -88,6 +88,27 @@ export interface RewardEventView {
   awarded_at: string
 }
 
+/** Completion for one activity inside a chapter. */
+export interface ChapterLessonProgress {
+  lesson_id: string
+  title: string
+  skill: string
+  solved: number
+  total: number
+  percent: number
+}
+
+/** Completion rolled up to the chapter the child's screen is organised by. */
+export interface ChapterProgress {
+  chapter_id: string
+  number: number
+  title: string
+  solved: number
+  total: number
+  percent: number
+  lessons: ChapterLessonProgress[]
+}
+
 export interface ChildRow {
   child_id: string
   name: string
@@ -97,6 +118,7 @@ export interface ChildRow {
   total_items: number
   percent: number
   per_lesson: Record<string, LessonProgress>
+  per_chapter: ChapterProgress[]
   assigned_count: number
   assigned_completed: number
 }
@@ -121,6 +143,7 @@ export interface ChildReport {
   total_items: number
   percent: number
   per_lesson: Record<string, LessonProgress>
+  per_chapter: ChapterProgress[]
   assignments: Assignment[]
   recent_items: Array<{
     lesson_id: string

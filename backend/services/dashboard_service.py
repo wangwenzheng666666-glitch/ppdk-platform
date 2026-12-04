@@ -127,6 +127,46 @@ def reward_history(child_id: str, limit: int = 10) -> list[dict]:
 # --------------------------------------------------------------------------
 # overview and reports
 # --------------------------------------------------------------------------
+def _chapter_view(per_lesson: dict) -> list[dict]:
+    """Completion rolled up to the chapters the child's screen is organised by.
+
+    The teacher dashboard and the practice screen then talk about the same
+    units, rather than the dashboard showing a flat list of activities that
+    does not match what the child sees.
+    """
+    chapters = []
+    for chapter in registry.chapters():
+        lessons = []
+        for lesson in chapter["lessons"]:
+            row = per_lesson.get(lesson["lesson_id"], {})
+            solved = row.get("solved", 0)
+            total = lesson["item_count"]
+            lessons.append(
+                {
+                    "lesson_id": lesson["lesson_id"],
+                    "title": lesson["title"],
+                    "skill": lesson["skill"],
+                    "solved": solved,
+                    "total": total,
+                    "percent": round(solved / total * 100) if total else 0,
+                }
+            )
+        solved = sum(l["solved"] for l in lessons)
+        total = sum(l["total"] for l in lessons)
+        chapters.append(
+            {
+                "chapter_id": chapter["chapter_id"],
+                "number": chapter["number"],
+                "title": chapter["title"],
+                "solved": solved,
+                "total": total,
+                "percent": round(solved / total * 100) if total else 0,
+                "lessons": lessons,
+            }
+        )
+    return chapters
+
+
 def children_overview() -> list[dict]:
     """One row per child: completion against every activity plus points."""
     rows = []
@@ -144,6 +184,7 @@ def children_overview() -> list[dict]:
                 "total_items": overall["total"],
                 "percent": overall["percent"],
                 "per_lesson": per_lesson,
+                "per_chapter": _chapter_view(per_lesson),
                 "assigned_count": len(assignments),
                 "assigned_completed": sum(
                     1
@@ -188,6 +229,7 @@ def report(child_id: str) -> dict:
         "total_items": overall["total"],
         "percent": overall["percent"],
         "per_lesson": per_lesson,
+        "per_chapter": _chapter_view(per_lesson),
         "assignments": assignments_for_child(child_id),
         "recent_items": [
             {

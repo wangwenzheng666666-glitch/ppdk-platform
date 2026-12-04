@@ -67,6 +67,7 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
 
   // forms
   const [assignChild, setAssignChild] = useState('')
+  const [assignChapter, setAssignChapter] = useState('')
   const [assignLesson, setAssignLesson] = useState('')
   const [assignNote, setAssignNote] = useState('')
   const [rewardChild, setRewardChild] = useState('')
@@ -205,23 +206,33 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
       ? 0
       : Math.round(rows.reduce((sum, r) => sum + r.percent, 0) / rows.length)
 
-  // the activity picker is grouped the same way the child's screen is
+  // the activity picker is a cascade: child -> chapter -> activity, the same
+  // units the child's own screen is organised by
   const lessonGroups = (() => {
     const groups = new Map<
       string,
-      { title: string; order: number; items: LessonSummary[] }
+      { label: string; order: number; items: LessonSummary[] }
     >()
     for (const lesson of lessons) {
       const group = groups.get(lesson.chapter_id) ?? {
-        title: lesson.chapter_title,
+        label: `Chapter ${lesson.chapter_order} · ${lesson.chapter_title}`,
         order: lesson.chapter_order,
         items: [],
       }
       group.items.push(lesson)
       groups.set(lesson.chapter_id, group)
     }
-    return [...groups.values()].sort((a, b) => a.order - b.order)
+    return [...groups.entries()]
+      .map(([id, g]) => ({ chapterId: id, ...g }))
+      .sort((a, b) => a.order - b.order)
   })()
+
+  const currentGroup =
+    lessonGroups.find((g) => g.chapterId === assignChapter) ?? lessonGroups[0]
+  const activitiesInChapter = currentGroup?.items ?? []
+
+  // a teacher reads "Count the apples", not "counting"
+  const lessonTitle = new Map(lessons.map((l) => [l.lesson_id, l.title]))
 
   return (
     <div className="screen">
@@ -254,7 +265,7 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
               <th>Points</th>
               <th style={{ width: '22%' }}>Completion</th>
               <th>Tasks</th>
-              <th>Per activity</th>
+              <th>Chapters</th>
               <th>Record</th>
             </tr>
           </thead>
@@ -283,8 +294,8 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
                     : `${row.assigned_completed}/${row.assigned_count}`}
                 </td>
                 <td className="mono" style={{ fontSize: 15 }}>
-                  {Object.entries(row.per_lesson)
-                    .map(([id, v]) => `${id} ${v.solved}/${v.total}`)
+                  {row.per_chapter
+                    .map((c) => `Ch${c.number} ${c.solved}/${c.total}`)
                     .join('  \u00b7  ')}
                 </td>
                 <td>
@@ -333,22 +344,38 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
               </select>
             </label>
             <label className="field">
+              <span>Chapter</span>
+              <select
+                value={currentGroup?.chapterId ?? ''}
+                onChange={(e) => {
+                  setAssignChapter(e.target.value)
+                  const first = lessonGroups.find(
+                    (g) => g.chapterId === e.target.value,
+                  )?.items[0]
+                  if (first) setAssignLesson(first.lesson_id)
+                }}
+              >
+                {lessonGroups.map((group) => (
+                  <option key={group.chapterId} value={group.chapterId}>
+                    {group.label} ({group.items.length} activities)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
               <span>Activity</span>
               <select
-                value={assignLesson}
+                value={
+                  activitiesInChapter.some((l) => l.lesson_id === assignLesson)
+                    ? assignLesson
+                    : (activitiesInChapter[0]?.lesson_id ?? '')
+                }
                 onChange={(e) => setAssignLesson(e.target.value)}
               >
-                {lessonGroups.map((group, index) => (
-                  <optgroup
-                    key={group.title}
-                    label={`Chapter ${index + 1} · ${group.title}`}
-                  >
-                    {group.items.map((lesson) => (
-                      <option key={lesson.lesson_id} value={lesson.lesson_id}>
-                        {lesson.title} ({lesson.item_count} questions)
-                      </option>
-                    ))}
-                  </optgroup>
+                {activitiesInChapter.map((lesson) => (
+                  <option key={lesson.lesson_id} value={lesson.lesson_id}>
+                    {lesson.title} ({lesson.item_count} questions)
+                  </option>
                 ))}
               </select>
             </label>
@@ -512,31 +539,50 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
             {detail.total_items} questions answered correctly ({detail.percent}%)
           </p>
 
-          <h3 className="section-head section-head--muted">Per activity</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Activity</th>
-                <th>Answered correctly</th>
-                <th>Attempts recorded</th>
-                <th>Completion</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(detail.per_lesson).map(([id, v]) => (
-                <tr key={id}>
-                  <td style={{ fontWeight: 600 }}>{id}</td>
-                  <td className="mono">
-                    {v.solved}/{v.total}
-                  </td>
-                  <td className="mono">{v.attempted}</td>
-                  <td>
-                    <Bar percent={v.percent} label={`${v.percent}%`} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <h3 className="section-head section-head--muted">By chapter</h3>
+          {detail.per_chapter.map((chapter) => (
+            <details key={chapter.chapter_id} open style={{ marginBottom: 10 }}>
+              <summary
+                style={{
+                  cursor: 'pointer',
+                  padding: '10px 0',
+                  fontSize: 18,
+                  fontWeight: 700,
+                }}
+              >
+                Chapter {chapter.number} &middot; {chapter.title} &mdash;{' '}
+                <span className="mono">
+                  {chapter.solved}/{chapter.total} ({chapter.percent}%)
+                </span>
+              </summary>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Activity</th>
+                    <th>Answered correctly</th>
+                    <th>Tries</th>
+                    <th>Completion</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {chapter.lessons.map((lesson) => (
+                    <tr key={lesson.lesson_id}>
+                      <td style={{ fontWeight: 600 }}>{lesson.title}</td>
+                      <td className="mono">
+                        {lesson.solved}/{lesson.total}
+                      </td>
+                      <td className="mono">
+                        {detail.per_lesson[lesson.lesson_id]?.attempted ?? 0}
+                      </td>
+                      <td>
+                        <Bar percent={lesson.percent} label={`${lesson.percent}%`} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          ))}
 
           <div className="divider" />
 
@@ -558,7 +604,7 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
               <tbody>
                 {detail.recent_items.map((it) => (
                   <tr key={`${it.lesson_id}-${it.item_id}`}>
-                    <td className="mono">{it.lesson_id}</td>
+                    <td>{lessonTitle.get(it.lesson_id) ?? it.lesson_id}</td>
                     <td>{it.prompt}</td>
                     <td className="mono">{it.attempts}</td>
                     <td>

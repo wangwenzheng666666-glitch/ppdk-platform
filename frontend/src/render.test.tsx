@@ -80,7 +80,8 @@ describe('screens render', () => {
     expect(body).toContain('Points')
     // completion is reported against each activity's real size, not just "solved"
     expect(body).toContain('Completion')
-    expect(body).toContain('Per activity')
+    // the teacher's view is organised by the same chapters the child sees
+    expect(body).toContain('Chapters')
   })
 
   it('evidence panel exposes the latency budget', () => {
