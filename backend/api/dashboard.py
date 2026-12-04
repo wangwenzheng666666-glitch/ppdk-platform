@@ -1,8 +1,8 @@
-"""Teacher-facing endpoints: dashboard, assignments, rewards and reports.
+"""Teacher-facing endpoints: dashboard, the question bank, tests and reports.
 
-The rules live in ``services.dashboard_service`` (Assignment 1 calls it the
-Dashboard Service); this module only validates input, checks the role and
-shapes the response.
+The rules live in ``services.dashboard_service`` and ``services.test_service``
+(Assignment 1 calls the first the Dashboard Service); this module only validates
+input, checks the role and shapes the response.
 """
 
 from __future__ import annotations
@@ -13,24 +13,9 @@ from pydantic import BaseModel, Field
 from ..auth import current_user, require_teacher
 from ..core import registry
 from ..models.entities import User
-from ..repositories import question_repo
-from ..services import dashboard_service, reward_service
+from ..services import dashboard_service, reward_service, test_service
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
-
-
-class AssignIn(BaseModel):
-    child_id: str = Field(min_length=1)
-    lesson_id: str = Field(min_length=1)
-    note: str | None = Field(default=None, max_length=120)
-
-
-class RewardIn(BaseModel):
-    child_id: str = Field(min_length=1)
-    # positive only. These are children with special needs; a system that lets
-    # an adult take points away from them is a design mistake, not a feature.
-    points: int = Field(ge=1, le=100)
-    reason: str = Field(min_length=1, max_length=120)
 
 
 # ------------------------------------------------------------------ overview
@@ -59,40 +44,70 @@ def lesson_catalogue(user: User = Depends(require_teacher)) -> list[dict]:
             "item_count": lesson.item_count,
         }
         for lesson in registry.all_lessons()
+        if not getattr(lesson, "hidden", False)
     ]
 
 
-# ---------------------------------------------------------------- assignments
-@router.get("/assignments")
-def all_assignments(user: User = Depends(require_teacher)) -> list[dict]:
-    return dashboard_service.summary_report()["assignments"]
+# --------------------------------------------------------------- the bank
+@router.get("/bank")
+def bank(user: User = Depends(require_teacher)) -> list[dict]:
+    """Every question a teacher may put into a test."""
+    return test_service.catalogue()
 
 
-@router.post("/assignments", status_code=status.HTTP_201_CREATED)
-def create_assignment(body: AssignIn, user: User = Depends(require_teacher)) -> dict:
+# ------------------------------------------------------------------- tests
+class TestIn(BaseModel):
+    title: str = Field(default="Test", max_length=60)
+    question_ids: list[str] = Field(min_length=1)
+    child_ids: list[str] = Field(min_length=1)
+
+
+class RecallIn(BaseModel):
+    child_id: str = Field(min_length=1)
+
+
+@router.get("/tests")
+def list_tests(user: User = Depends(require_teacher)) -> list[dict]:
+    return test_service.all_tests()
+
+
+@router.post("/tests", status_code=status.HTTP_201_CREATED)
+def create_test(body: TestIn, user: User = Depends(require_teacher)) -> dict:
     try:
-        return dashboard_service.assign(
-            body.child_id, body.lesson_id, user.user_id, body.note
+        return test_service.create(
+            body.title, body.question_ids, body.child_ids, user.user_id
         )
-    except dashboard_service.UnknownChild:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown child {body.child_id!r}")
-    except dashboard_service.UnknownLesson:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown lesson {body.lesson_id!r}")
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc))
 
 
-@router.delete("/assignments/{child_id}/{lesson_id}",
-               status_code=status.HTTP_204_NO_CONTENT)
-def delete_assignment(child_id: str, lesson_id: str,
-                      user: User = Depends(require_teacher)) -> None:
-    try:
-        removed = dashboard_service.unassign(child_id, lesson_id)
-    except dashboard_service.UnknownChild:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"unknown child {child_id!r}")
-    if not removed:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "assignment does not exist")
+@router.delete("/tests/{test_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_test(test_id: str, user: User = Depends(require_teacher)) -> None:
+    if not test_service.delete(test_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "test does not exist")
+
+
+@router.post("/tests/{test_id}/recall")
+def recall_test(test_id: str, body: RecallIn,
+                user: User = Depends(require_teacher)) -> dict:
+    """Take a test back from one child. The record stays, revoked."""
+    if not test_service.recall(test_id, body.child_id):
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND,
+            "that child does not currently hold this test",
+        )
+    return test_service.test_view(test_id)
 
 
 # -------------------------------------------------------------------- rewards
+class RewardIn(BaseModel):
+    child_id: str = Field(min_length=1)
+    # positive only. These are children with special needs; a system that lets
+    # an adult take points away from them is a design mistake, not a feature.
+    points: int = Field(ge=1, le=100)
+    reason: str = Field(min_length=1, max_length=120)
+
+
 @router.post("/rewards", status_code=status.HTTP_201_CREATED)
 def award_reward(body: RewardIn, user: User = Depends(require_teacher)) -> dict:
     try:
@@ -107,6 +122,7 @@ def award_reward(body: RewardIn, user: User = Depends(require_teacher)) -> dict:
 @router.get("/reports")
 def summary_report(user: User = Depends(require_teacher)) -> dict:
     return dashboard_service.summary_report()
+
 
 @router.get("/children/{child_id}/report")
 def child_report(child_id: str, user: User = Depends(require_teacher)) -> dict:
@@ -144,7 +160,7 @@ class ResetIn(BaseModel):
 
 @router.post("/reset")
 def reset_data(body: ResetIn, user: User = Depends(require_teacher)) -> dict:
-    """Clear recorded answers, rewards and tasks (one child, or everyone).
+    """Clear recorded answers, rewards and sent work (one child, or everyone).
 
     Accounts and passwords are never touched. The caller must pass
     ``confirm: true`` so that this cannot happen by accident.
@@ -160,56 +176,3 @@ def reset_data(body: ResetIn, user: User = Depends(require_teacher)) -> dict:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, f"unknown child {body.child_id!r}"
         )
-
-# -------------------------------------------------------------- own questions
-class QuestionIn(BaseModel):
-    prompt: str = Field(min_length=3, max_length=160)
-    answer: str = Field(min_length=1, max_length=40)
-    distractor_a: str = Field(min_length=1, max_length=40)
-    distractor_b: str = Field(min_length=1, max_length=40)
-    visual: str | None = Field(default=None, max_length=8)
-
-
-def _question_out(q) -> dict:
-    return {
-        "question_id": q.question_id,
-        "prompt": q.prompt,
-        "visual": q.visual,
-        "answer": q.answer,
-        "choices": [q.answer, q.distractor_a, q.distractor_b],
-        "created_by": q.created_by,
-        "created_at": q.created_at,
-    }
-
-
-@router.get("/questions")
-def list_questions(user: User = Depends(require_teacher)) -> list[dict]:
-    """Questions the teacher wrote, kept apart from the built-in bank."""
-    return [_question_out(q) for q in question_repo.list_all()]
-
-
-@router.post("/questions", status_code=status.HTTP_201_CREATED)
-def create_question(body: QuestionIn, user: User = Depends(require_teacher)) -> dict:
-    answer = body.answer.strip()
-    a = body.distractor_a.strip()
-    b = body.distractor_b.strip()
-    if len({answer.lower(), a.lower(), b.lower()}) != 3:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
-            "the three answers must be different from each other",
-        )
-    question = question_repo.create(
-        prompt=body.prompt.strip(),
-        answer=answer,
-        distractor_a=a,
-        distractor_b=b,
-        created_by=user.user_id,
-        visual=(body.visual or None),
-    )
-    return _question_out(question)
-
-
-@router.delete("/questions/{question_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_question(question_id: str, user: User = Depends(require_teacher)) -> None:
-    if not question_repo.delete(question_id):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "question does not exist")

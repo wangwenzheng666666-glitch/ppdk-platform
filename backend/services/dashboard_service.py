@@ -3,22 +3,21 @@
 Assignment 1, Table 2: *"Coordinate task assignment and tracking; assemble
 progress, reward summaries and reports for teachers."*
 
-That is exactly what lives here. The API layer only validates input and shapes
-the response; the rules about what "assigned", "in progress" and "completed"
-mean are in this module.
+That is what lives here: what a test is, who holds it, and the reports a teacher
+reads. The API layer only validates input and shapes the response.
 """
 
 from __future__ import annotations
 
 from ..core import registry
 from ..repositories import (
-    assignment_repo,
     progress_repo,
     reward_event_repo,
     reward_repo,
+    test_repo,
     user_repo,
 )
-from . import progress_service
+from . import progress_service, test_service
 
 
 class UnknownChild(LookupError):
@@ -43,94 +42,7 @@ def _require_lesson(lesson_id: str):
 
 
 # --------------------------------------------------------------------------
-# assignment
-# --------------------------------------------------------------------------
-def assign(child_id: str, lesson_id: str, assigned_by: str,
-           note: str | None = None) -> dict:
-    """Set an activity as a task for one child."""
-    _require_child(child_id)
-    _require_lesson(lesson_id)
-    record = assignment_repo.assign(child_id, lesson_id, assigned_by, note)
-    return _assignment_view(record, child_id)
-
-
-def unassign(child_id: str, lesson_id: str) -> bool:
-    _require_child(child_id)
-    return assignment_repo.remove(child_id, lesson_id)
-
-
-def assignments_for_child(child_id: str) -> list[dict]:
-    """The child's own task list, with how far through each one they are."""
-    _require_child(child_id)
-    progress = progress_service.summary(child_id)
-    return [
-        _assignment_view(a, child_id, progress.get(a.lesson_id))
-        for a in assignment_repo.for_child(child_id)
-    ]
-
-
-def _assignment_view(record, child_id: str, progress: dict | None = None) -> dict:
-    lesson = registry.get(record.lesson_id)
-    if progress is None:
-        progress = progress_service.summary(child_id).get(record.lesson_id, {})
-    solved = progress.get("solved", 0)
-    total = progress.get("total", lesson.item_count if lesson else 0)
-    if total and solved >= total:
-        status = "completed"
-    elif solved > 0:
-        status = "in_progress"
-    else:
-        status = "not_started"
-    return {
-        "assignment_id": record.assignment_id,
-        "child_id": record.child_id,
-        "lesson_id": record.lesson_id,
-        "lesson_title": lesson.title if lesson else record.lesson_id,
-        "assigned_by": record.assigned_by,
-        "assigned_at": record.assigned_at,
-        "note": record.note,
-        "solved": solved,
-        "total": total,
-        "percent": round(solved / total * 100) if total else 0,
-        "status": status,
-    }
-
-
-# --------------------------------------------------------------------------
-# rewards
-# --------------------------------------------------------------------------
-def award_bonus(child_id: str, points: int, reason: str, awarded_by: str) -> dict:
-    """Teacher-managed reward: add points and keep the reason.
-
-    Points can only be added. Taking points away from a child with special
-    needs is not a capability this product should offer, so the API rejects it
-    rather than the interface hiding it.
-    """
-    _require_child(child_id)
-    if points <= 0:
-        raise ValueError("points must be a positive number")
-    if not reason.strip():
-        raise ValueError("a reason is required for a manual reward")
-    reward_event_repo.log(child_id, points, reason.strip(), awarded_by)
-    total = reward_repo.add_points(child_id, points).points
-    return {"child_id": child_id, "points_awarded": points, "reward_total": total}
-
-
-def reward_history(child_id: str, limit: int = 10) -> list[dict]:
-    _require_child(child_id)
-    return [
-        {
-            "points": e.points,
-            "reason": e.reason,
-            "awarded_by": e.awarded_by,
-            "awarded_at": e.awarded_at,
-        }
-        for e in reward_event_repo.for_child(child_id, limit)
-    ]
-
-
-# --------------------------------------------------------------------------
-# overview and reports
+# progress rollup
 # --------------------------------------------------------------------------
 def chapter_view(per_lesson: dict) -> list[dict]:
     """Completion rolled up to the chapters the child's screen is organised by.
@@ -172,13 +84,49 @@ def chapter_view(per_lesson: dict) -> list[dict]:
     return chapters
 
 
+# --------------------------------------------------------------------------
+# rewards
+# --------------------------------------------------------------------------
+def award_bonus(child_id: str, points: int, reason: str, awarded_by: str) -> dict:
+    """Teacher-managed reward: add points and keep the reason.
+
+    Points can only be added. Taking points away from a child with special
+    needs is not a capability this product should offer, so the API rejects it
+    rather than the interface hiding it.
+    """
+    _require_child(child_id)
+    if points <= 0:
+        raise ValueError("points must be a positive number")
+    if not reason.strip():
+        raise ValueError("a reason is required for a manual reward")
+    reward_event_repo.log(child_id, points, reason.strip(), awarded_by)
+    total = reward_repo.add_points(child_id, points).points
+    return {"child_id": child_id, "points_awarded": points, "reward_total": total}
+
+
+def reward_history(child_id: str, limit: int = 10) -> list[dict]:
+    _require_child(child_id)
+    return [
+        {
+            "points": e.points,
+            "reason": e.reason,
+            "awarded_by": e.awarded_by,
+            "awarded_at": e.awarded_at,
+        }
+        for e in reward_event_repo.for_child(child_id, limit)
+    ]
+
+
+# --------------------------------------------------------------------------
+# overview and reports
+# --------------------------------------------------------------------------
 def children_overview() -> list[dict]:
     """One row per child: completion against every activity plus points."""
     rows = []
     for child in user_repo.list_children():
         per_lesson = progress_service.summary(child.user_id)
         overall = progress_service.overall(child.user_id)
-        assignments = assignment_repo.for_child(child.user_id)
+        tests = test_service.assigned_tests(child.user_id)
         rows.append(
             {
                 "child_id": child.user_id,
@@ -190,26 +138,11 @@ def children_overview() -> list[dict]:
                 "percent": overall["percent"],
                 "per_lesson": per_lesson,
                 "per_chapter": chapter_view(per_lesson),
-                "assigned_count": len(assignments),
-                "assigned_completed": sum(
-                    1
-                    for a in assignments
-                    if _assignment_view(a, child.user_id, per_lesson.get(a.lesson_id))
-                    ["status"] == "completed"
-                ),
+                "test_count": len(tests),
+                "tests_complete": sum(1 for t in tests if t["complete"]),
             }
         )
     return rows
-
-
-def _prompt_index() -> dict[tuple[str, str], str]:
-    """item id -> the question a teacher would recognise, for every activity."""
-    index: dict[tuple[str, str], str] = {}
-    for lesson in registry.all_lessons():
-        for i in range(lesson.item_count):
-            item = lesson.item(i)
-            index[(lesson.lesson_id, item.item_id)] = item.prompt
-    return index
 
 
 def report(child_id: str) -> dict:
@@ -235,7 +168,7 @@ def report(child_id: str) -> dict:
         "percent": overall["percent"],
         "per_lesson": per_lesson,
         "per_chapter": chapter_view(per_lesson),
-        "assignments": assignments_for_child(child_id),
+        "tests": test_service.assigned_tests(child_id),
         "recent_items": [
             {
                 "lesson_id": e.lesson_id,
@@ -253,22 +186,29 @@ def report(child_id: str) -> dict:
     }
 
 
+def _prompt_index() -> dict[tuple[str, str], str]:
+    """item id -> the question a teacher would recognise, for every activity."""
+    index: dict[tuple[str, str], str] = {}
+    for lesson in registry.all_lessons():
+        for i in range(lesson.item_count):
+            item = lesson.item(i)
+            index[(lesson.lesson_id, item.item_id)] = item.prompt
+    return index
+
+
 def summary_report() -> dict:
-    """A class-level report: who is behind, what is assigned, what is complete."""
+    """A class-level report: who is behind, what was sent, what is complete."""
     rows = children_overview()
-    assignments = []
-    for child in rows:
-        for a in assignments_for_child(child["child_id"]):
-            assignments.append(a)
+    tests = test_service.all_tests()
 
     return {
         "children": rows,
-        "assignments": assignments,
+        "tests": tests,
         "totals": {
             "children": len(rows),
-            "assignments": len(assignments),
-            "completed_assignments": sum(
-                1 for a in assignments if a["status"] == "completed"
+            "tests": len(tests),
+            "sent": sum(
+                1 for t in tests for r in t["recipients"] if r["active"]
             ),
             "points_awarded": sum(r["points"] for r in rows),
         },
@@ -289,7 +229,7 @@ def summary_report() -> dict:
 # data reset
 # --------------------------------------------------------------------------
 def reset(child_id: str | None = None) -> dict:
-    """Clear recorded answers, rewards and tasks.
+    """Clear recorded answers, rewards and sent work.
 
     A demonstration needs a clean slate — "reset the demo" — and a teacher
     fixing a mistake needs the same thing for one child. Accounts are never
@@ -298,10 +238,20 @@ def reset(child_id: str | None = None) -> dict:
     if child_id is not None:
         _require_child(child_id)
 
+    tests_deleted = 0
+    if child_id is None:
+        tests_deleted = len(test_repo.list_tests())
+        for record in test_repo.list_tests():
+            test_repo.delete(record.test_id)
+    else:
+        for record in test_repo.active_tests_for_child(child_id):
+            if test_repo.recall(record.test_id, child_id):
+                tests_deleted += 1
+
     return {
         "scope": child_id or "all",
         "answers_deleted": progress_repo.clear(child_id),
         "rewards_deleted": reward_repo.clear(child_id),
         "reward_events_deleted": reward_event_repo.clear(child_id),
-        "assignments_deleted": assignment_repo.clear(child_id),
+        "tests_deleted": tests_deleted,
     }

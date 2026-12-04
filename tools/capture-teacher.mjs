@@ -92,7 +92,8 @@ async function main() {
   // ---- child home with assigned tasks ----
   console.log('sign in:', await clickByText(ws, CHILD))
   await sleep(2200)
-  await shot(ws, '16-child-home-tasks')
+  // full page: the test a teacher sent sits below the curriculum
+  await shot(ws, '16-child-home-tasks', true)
 
   // ---- teacher dashboard ----
   console.log('sign out:', await clickByText(ws, 'Sign out'))
@@ -123,13 +124,13 @@ async function main() {
   await shot(ws, '17-teacher-dashboard-full', true)
 
   // the dashboard is four tabs now
-  console.log('tasks tab:', await clickByText(ws, 'Tasks & rewards'))
-  await sleep(1200)
-  await shot(ws, '21-teacher-tasks', true)
-
-  console.log('questions tab:', await clickByText(ws, 'My questions'))
+  console.log('tests tab:', await clickByText(ws, 'Tests'))
   await sleep(1400)
-  await shot(ws, '22-teacher-questions', true)
+  await shot(ws, '21-teacher-tests', true)
+
+  console.log('rewards tab:', await clickByText(ws, 'Rewards'))
+  await sleep(1000)
+  await shot(ws, '22-teacher-rewards', true)
 
   console.log('children tab:', await clickByText(ws, 'Children'))
   await sleep(1000)

@@ -10,8 +10,8 @@
 
 import { OfflineQueue, createDefaultQueue, type FlushReport } from './offlineQueue'
 import type {
-  Assignment,
   AttemptOutcome,
+  BankQuestion,
   Chapter,
   ChildReport,
   ChildRow,
@@ -21,7 +21,7 @@ import type {
   MyProgress,
   SessionPayload,
   SummaryReport,
-  TeacherQuestion,
+  TestView,
 } from './types'
 
 export type SubmitResult =
@@ -136,28 +136,40 @@ export class ApiClient {
     return this.request<LessonSummary[]>('/api/lessons')
   }
 
-  // ------------------------------------------- teacher: own questions
-  listQuestions(): Promise<TeacherQuestion[]> {
-    return this.request<TeacherQuestion[]>('/api/dashboard/questions')
+  // ------------------------------------------- teacher: the question bank
+  /** Every question a teacher may put into a test. */
+  bank(): Promise<BankQuestion[]> {
+    return this.request<BankQuestion[]>('/api/dashboard/bank')
   }
 
-  createQuestion(input: {
-    prompt: string
-    answer: string
-    distractor_a: string
-    distractor_b: string
-    visual?: string
-  }): Promise<TeacherQuestion> {
-    return this.request<TeacherQuestion>('/api/dashboard/questions', {
+  // ------------------------------------------------- teacher: tests
+  listTests(): Promise<TestView[]> {
+    return this.request<TestView[]>('/api/dashboard/tests')
+  }
+
+  createTest(input: {
+    title: string
+    question_ids: string[]
+    child_ids: string[]
+  }): Promise<TestView> {
+    return this.request<TestView>('/api/dashboard/tests', {
       method: 'POST',
       body: JSON.stringify(input),
     })
   }
 
-  async deleteQuestion(questionId: string): Promise<void> {
+  async deleteTest(testId: string): Promise<void> {
     await this.request<void>(
-      `/api/dashboard/questions/${encodeURIComponent(questionId)}`,
+      `/api/dashboard/tests/${encodeURIComponent(testId)}`,
       { method: 'DELETE' },
+    )
+  }
+
+  /** Take a test back from one child; the record stays, revoked. */
+  recallTest(testId: string, childId: string): Promise<TestView> {
+    return this.request<TestView>(
+      `/api/dashboard/tests/${encodeURIComponent(testId)}/recall`,
+      { method: 'POST', body: JSON.stringify({ child_id: childId }) },
     )
   }
 
@@ -181,31 +193,6 @@ export class ApiClient {
 
   dashboardChildren(): Promise<ChildRow[]> {
     return this.request<ChildRow[]>('/api/dashboard/children')
-  }
-
-  // ------------------------------------------------- child-side tasks
-  /** The tasks a teacher has set for the signed-in child. */
-  myAssignments(): Promise<Assignment[]> {
-    return this.request<Assignment[]>('/api/assignments/mine')
-  }
-
-  // ------------------------------------------------- teacher: assignments
-  allAssignments(): Promise<Assignment[]> {
-    return this.request<Assignment[]>('/api/dashboard/assignments')
-  }
-
-  assignTask(childId: string, lessonId: string, note?: string): Promise<Assignment> {
-    return this.request<Assignment>('/api/dashboard/assignments', {
-      method: 'POST',
-      body: JSON.stringify({ child_id: childId, lesson_id: lessonId, note: note ?? null }),
-    })
-  }
-
-  async unassignTask(childId: string, lessonId: string): Promise<void> {
-    await this.request<void>(
-      `/api/dashboard/assignments/${encodeURIComponent(childId)}/${encodeURIComponent(lessonId)}`,
-      { method: 'DELETE' },
-    )
   }
 
   // ------------------------------------------------- teacher: rewards
@@ -242,7 +229,7 @@ export class ApiClient {
     answers_deleted: number
     rewards_deleted: number
     reward_events_deleted: number
-    assignments_deleted: number
+    tests_deleted: number
   }> {
     return this.request('/api/dashboard/reset', {
       method: 'POST',

@@ -56,6 +56,8 @@ def chapters() -> list[dict]:
     """
     grouped: dict[str, dict] = {}
     for lesson in all_lessons():
+        if getattr(lesson, "hidden", False):
+            continue
         chapter = grouped.setdefault(
             lesson.chapter_id,
             {

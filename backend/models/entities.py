@@ -36,18 +36,6 @@ class RewardEntry:
 
 
 @dataclass(frozen=True)
-class Assignment:
-    """A task a teacher has set for one child."""
-
-    assignment_id: str
-    child_id: str
-    lesson_id: str
-    assigned_by: str
-    assigned_at: str
-    note: str | None = None
-
-
-@dataclass(frozen=True)
 class RewardEvent:
     """One manual adjustment made by a teacher."""
 
@@ -59,18 +47,26 @@ class RewardEvent:
     awarded_at: str
 
 
-@dataclass(frozen=True)
-class TeacherQuestion:
-    """A question a teacher wrote, stored apart from the built-in bank."""
 
-    question_id: str
-    prompt: str
-    visual: str | None
-    answer: str
-    distractor_a: str
-    distractor_b: str
+@dataclass(frozen=True)
+class Test:
+    """A selection of bank questions, sent to one or more children."""
+
+    test_id: str
+    title: str
     created_by: str
     created_at: str
+    question_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class TestAssignment:
+    """One child a test was sent to; revoked_at marks a recall."""
+
+    test_id: str
+    child_id: str
+    assigned_at: str
+    revoked_at: str | None = None
 
 
 @dataclass(frozen=True)

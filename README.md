@@ -81,16 +81,47 @@ the curriculum, rather than as one flat list.
 | **3 · Shapes** | Find the shape | cognitive | 8 | hears "find the circle" and picks the drawn shape |
 | | Find the same shape | cognitive | 8 | sees a shape and picks its match |
 
-50 questions across three chapters and six activities, plus a **fourth chapter
-that comes last** and holds the teacher's own questions — last so that writing
-one never renumbers "Chapter 1 · Numbers".
+50 questions across three chapters and six activities. These are **bank A**, and
+every child sees them.
 
 Chapters and the order inside them are declared on the lesson class
 (`chapter_id`, `chapter_title`, `chapter_order`, `lesson_order`), so adding a
 seventh activity is still one folder under `backend/core/lessons/` — the API,
-the child's screen and the teacher's task picker all read the registry. The
+the child's screen and the teacher's view all read the registry. The
 `GET /api/lessons/chapters` endpoint returns the grouping; a test asserts every
 activity appears exactly once across the chapters.
+
+### Two banks, and who may do what
+
+| | **Bank A · the curriculum** | **Bank B · the question bank** |
+|---|---|---|
+| What it is | Chapters 1–3, 50 questions | 24 questions, 8 each of counting, words and shapes |
+| Who put them there | shipped in code | shipped in code |
+| Who can change them | a developer, with a release | a developer, with a release |
+| What a child sees by default | **all of it** | **nothing** |
+| How a child meets it | opens any chapter | only if a teacher put it in a test and sent that test |
+| Can a teacher write questions? | no | **no — only choose from the bank** |
+
+The separation is enforced, not just shown:
+
+| Rule | Where it is enforced | Test |
+|---|---|---|
+| A child cannot browse bank B | `GET /api/dashboard/bank` is teacher-only | `test_a_child_cannot_browse_the_bank` |
+| Bank B is not a chapter | hidden from `chapters()` and from `/api/lessons` | `test_the_bank_is_not_one_of_the_chapters` |
+| A child sees only tests sent to them | `test-<id>` resolves through the assignment row | `test_a_child_cannot_open_someone_elses_test` |
+| Nothing appears if no test was sent | the chapter is omitted entirely | `test_a_child_with_no_test_sees_only_the_curriculum` |
+
+![the child's view of both banks](evidence/16-child-home-tasks.png)
+
+### Sending a test, and taking it back
+
+![sending a test](evidence/21-teacher-tests.png)
+
+A teacher picks questions from bank B, names the test, and picks recipients —
+one child or several. Every send is its own test, so a child can hold more than
+one, each with its own progress. **Recall** takes a test back from one child;
+the assignment row keeps a `revoked_at` stamp rather than being deleted, so
+"who had what, when" stays answerable.
 
 | Feedback | Evidence panel |
 |---|---|
@@ -139,33 +170,14 @@ screen reader or a teacher. The interface never asks a non-reading child to read
 
 ### What the teacher sees
 
-The dashboard is three tabs, because it had grown into one long scroll:
+The dashboard is four tabs, because it had grown into one long scroll:
 
 | Tab | What is on it | How often a teacher needs it |
 |---|---|---|
-| **Children** | the class table: points, completion, tasks, chapters, and a **View** button per child | every session |
-| **Tasks & rewards** | set a task (child → chapter → activity) and give a reward | now and then |
-| **My questions** | write a question; list and delete the ones written | when the class needs its own material |
-| **Reports** | tasks set, recent rewards, one child's per-question record, and the data reset | when reviewing |
-
-### The teacher's own questions
-
-![teacher questions](evidence/22-teacher-questions.png)
-
-The built-in activities and the teacher's own questions are kept apart on
-purpose:
-
-| | Built-in bank | The teacher's questions |
-|---|---|---|
-| Where it lives | code, `backend/core/lessons/` | the `teacher_questions` table |
-| Who changes it | a developer, with a release | the teacher, during the year |
-| Where the child sees it | Chapters 1–3 | its **own chapter**, “From your teacher” |
-| When it is empty | never | disappears from the child's screen |
-
-The teacher writes a question, three answers (one correct), and an optional
-picture. It appears in the child's chapter list as a separate section and never
-mixes with "Chapter 1 · Numbers". Two of the three answers must differ, which is
-enforced server-side.
+| **Children** | the class table: points, completion, tests held, chapters, and a **View** button per child | every session |
+| **Tests** | pick questions from bank B, send them to children, recall or delete a test | when setting work |
+| **Rewards** | give a reward (points can only be added) | now and then |
+| **Reports** | recent rewards, one child's per-question record, and the data reset | when reviewing |
 
 ![teacher dashboard](evidence/12-teacher-sees-synced-progress.png)
 

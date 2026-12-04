@@ -2,7 +2,7 @@
 """Put the prototype into a realistic demonstration state.
 
 Run against a freshly reset database so the screenshots and the demo video show
-assignments, progress and reward history rather than an empty dashboard.
+progress, a sent test and reward history rather than an empty dashboard.
 
     python tools/seed-demo.py
 """
@@ -56,11 +56,7 @@ def correct_answer(lesson_id: str, item: dict) -> str:
 
 
 def answer_first(lesson_id: str, child_id: str, count: int, start: int = 0) -> int:
-    """Answer ``count`` items correctly, beginning at ``start``.
-
-    The first item of an activity is deliberately left alone in some demos so
-    the capture scripts can answer it live and show "+10 points".
-    """
+    """Answer ``count`` items correctly, beginning at ``start``."""
     token = login_child(child_id)
     done = 0
     item = call(f"/api/lessons/{lesson_id}/items/0", token=token)
@@ -85,19 +81,9 @@ def main() -> None:
             f"seeded database?"
         ) from exc
 
-    # tasks: two for Adi, one for Mei Ling
-    for child_id, lesson_id, note in (
-        ("child-1", "shapes", "Practise before Friday"),
-        ("child-1", "literacy", None),
-        ("child-2", "counting", "Finish this one"),
-    ):
-        call("/api/dashboard/assignments", "POST",
-             {"child_id": child_id, "lesson_id": lesson_id, "note": note},
-             token=teacher)
-        print(f"assigned {lesson_id} -> {child_id}")
-
-    # progress: Adi finishes shapes (so one task shows as completed), answers two
-    # counting items while leaving the first for the live capture; Mei Ling one
+    # progress: Adi finishes shapes (so one chapter shows as completed) and
+    # answers two counting items, leaving the first for the live capture;
+    # Mei Ling answers one shape
     print("Adi answered",
           answer_first("shapes", "child-1", 99), "shapes items (all of them)")
     print("Adi answered", answer_first("counting", "child-1", 2, start=1),
@@ -110,32 +96,29 @@ def main() -> None:
          token=teacher)
     print("gave Adi a 15 point reward")
 
-    # the teacher's own questions, kept in their own chapter. Only seeded once,
-    # because running this script twice should not duplicate them.
-    existing = call("/api/dashboard/questions", token=teacher)
-    if not existing:
-        for prompt, answer, a, b, visual in (
-            ("What colour is the sky?", "Blue", "Red", "Green", "\u2601\uFE0F"),
-            ("Which one says woof?", "Dog", "Cat", "Cow", "\U0001F436"),
-        ):
-            call("/api/dashboard/questions", "POST",
-                 {"prompt": prompt, "answer": answer, "distractor_a": a,
-                  "distractor_b": b, "visual": visual}, token=teacher)
-        print("added 2 questions of the teacher's own")
+    # a test from the second bank: three questions of the teacher's choosing,
+    # sent to two children. This is what makes "From your teacher" appear.
+    if not call("/api/dashboard/tests", token=teacher):
+        bank = call("/api/dashboard/bank", token=teacher)
+        chosen = [bank[0]["question_id"], bank[1]["question_id"], bank[8]["question_id"]]
+        created = call("/api/dashboard/tests", "POST",
+                       {"title": "Week 1 check", "question_ids": chosen,
+                        "child_ids": ["child-1", "child-2"]}, token=teacher)
+        print(f"sent test '{created['title']}' ({created['question_count']} questions) "
+              f"to {len(created['recipients'])} children")
     else:
-        print(f"teacher already has {len(existing)} own questions")
+        print("a test already exists")
 
     report = call("/api/dashboard/reports", token=teacher)
     totals = report["totals"]
     print()
     print("--- state ---")
-    print(f"children {totals['children']}  tasks {totals['assignments']}  "
-          f"completed {totals['completed_assignments']}  "
-          f"points {totals['points_awarded']}")
+    print(f"children {totals['children']}  tests {totals['tests']}  "
+          f"sent {totals['sent']}  points {totals['points_awarded']}")
     for row in report["children"]:
         print(f"  {row['name']:9s} {row['points']:3d} pts  "
               f"{row['solved_items']}/{row['total_items']} ({row['percent']}%)  "
-              f"tasks {row['assigned_completed']}/{row['assigned_count']}")
+              f"tests {row['tests_complete']}/{row['test_count']}")
 
 
 if __name__ == "__main__":

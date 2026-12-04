@@ -65,20 +65,30 @@ export interface LessonProgress {
   percent: number
 }
 
-export type AssignmentStatus = 'not_started' | 'in_progress' | 'completed'
 
-export interface Assignment {
-  assignment_id: string
-  child_id: string
-  lesson_id: string
-  lesson_title: string
-  assigned_by: string
-  assigned_at: string
-  note: string | null
-  solved: number
-  total: number
-  percent: number
-  status: AssignmentStatus
+/** One question in the bank a teacher may put into a test. */
+export interface BankQuestion {
+  question_id: string
+  category: string
+  prompt: string
+  answer: string
+  choices: string[]
+}
+
+/** A selection of bank questions, sent to one or more children. */
+export interface TestView {
+  test_id: string
+  title: string
+  created_at: string
+  created_by: string
+  question_count: number
+  question_ids: string[]
+  recipients: Array<{
+    child_id: string
+    assigned_at: string
+    revoked_at: string | null
+    active: boolean
+  }>
 }
 
 export interface RewardEventView {
@@ -119,17 +129,17 @@ export interface ChildRow {
   percent: number
   per_lesson: Record<string, LessonProgress>
   per_chapter: ChapterProgress[]
-  assigned_count: number
-  assigned_completed: number
+  test_count: number
+  tests_complete: number
 }
 
 export interface SummaryReport {
   children: ChildRow[]
-  assignments: Assignment[]
+  tests: TestView[]
   totals: {
     children: number
-    assignments: number
-    completed_assignments: number
+    tests: number
+    sent: number
     points_awarded: number
   }
   recent_rewards: Array<RewardEventView & { child_id: string }>
@@ -144,11 +154,18 @@ export interface ChildReport {
   percent: number
   per_lesson: Record<string, LessonProgress>
   per_chapter: ChapterProgress[]
-  assignments: Assignment[]
+  tests: Array<{
+    test_id: string
+    lesson_id: string
+    title: string
+    solved: number
+    total: number
+    percent: number
+    complete: boolean
+  }>
   recent_items: Array<{
     lesson_id: string
     item_id: string
-    /** the question text, so a teacher does not read an internal id */
     prompt: string
     attempts: number
     solved: boolean
@@ -196,13 +213,3 @@ export interface MyProgress {
   chapters: ChapterProgress[]
 }
 
-/** A question the teacher wrote, stored apart from the built-in bank. */
-export interface TeacherQuestion {
-  question_id: string
-  prompt: string
-  visual: string | null
-  answer: string
-  choices: string[]
-  created_by: string
-  created_at: string
-}

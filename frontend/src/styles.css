@@ -335,6 +335,12 @@ button:disabled {
   max-width: 460px;
 }
 
+/* a test a teacher sent is marked so it never reads as part of the curriculum */
+.lesson-card--test {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
 .lesson-card .name {
   font-size: 26px;
   font-weight: 800;

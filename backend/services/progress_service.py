@@ -43,9 +43,9 @@ def summary(child_id: str) -> dict[str, dict[str, int]]:
     out: dict[str, dict[str, int]] = {}
     for lesson in registry.all_lessons():
         total = lesson.item_count
-        # an activity with no questions has no progress to report, and listing
-        # it would contradict the activity list the client just received
-        if total == 0:
+        # an activity with no questions has no progress to report, and a hidden
+        # one (the question bank) is not something a teacher tracks per child
+        if total == 0 or getattr(lesson, "hidden", False):
             continue
         got = counts.get(lesson.lesson_id, {"solved": 0, "attempted": 0})
         solved = min(got["solved"], total)

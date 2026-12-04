@@ -93,6 +93,9 @@ class Lesson(ABC):
     # position inside the chapter, so teaching order does not depend on the
     # alphabetical order of lesson ids
     lesson_order: ClassVar[int] = 50
+    # a hidden lesson is not part of any chapter a child browses; the question
+    # bank is hidden because its questions only reach a child through a test
+    hidden: ClassVar[bool] = False
 
     # -- read side ---------------------------------------------------------
     @property

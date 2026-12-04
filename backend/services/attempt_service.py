@@ -12,7 +12,7 @@ import os
 
 from ..core import pipeline, registry
 from ..models.entities import AttemptOutcome
-from . import progress_service, reward_service
+from . import lesson_service, progress_service, reward_service
 
 # Assignment 1: one retry by default, adjustable per deployment.
 MAX_RETRIES = int(os.environ.get("PPDK_MAX_RETRIES", "1"))
@@ -31,7 +31,12 @@ class RetryBudgetExhausted(RuntimeError):
 
 
 def evaluate(child_id: str, lesson_id: str, item_id: str, answer: str) -> AttemptOutcome:
-    lesson = registry.get(lesson_id)
+    # registry first, then a test sent to this child; a test they were not sent
+    # is treated as not found rather than forbidden, so nothing leaks
+    try:
+        lesson = lesson_service.resolve(lesson_id, child_id)
+    except lesson_service.LessonNotVisible as exc:
+        raise LessonNotFound(lesson_id) from exc
     if lesson is None:
         raise LessonNotFound(lesson_id)
 
