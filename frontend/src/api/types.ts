@@ -71,8 +71,10 @@ export interface BankQuestion {
   question_id: string
   category: string
   prompt: string
+  /** the picture the child will see, when the question has one */
+  visual: string | null
   answer: string
-  choices: string[]
+  choices: Array<{ value: string; label: string; glyph: string | null }>
 }
 
 /** A selection of bank questions, sent to one or more children. */

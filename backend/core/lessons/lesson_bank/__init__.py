@@ -4,14 +4,28 @@ These 24 questions are *not* part of the curriculum a child sees on arrival.
 They sit in a pool, and a child only meets the ones a teacher has put into a
 test and sent — see ``services.test_service``.
 
-Nothing here is authored from the application: a teacher selects from this bank,
-which keeps the content fixed and reviewable.
+Every question is answerable without reading, because the same rule applies here
+as in the curriculum: the children this product is for cannot read the prompt.
+Counting questions show the objects to count, and the other two kinds answer
+with pictures.
 """
 
 from __future__ import annotations
 
 from ...contracts import Choice, GradeResult, Item, Lesson
 from ...registry import register
+
+
+def _count_choices(*numbers: int) -> tuple[Choice, ...]:
+    return tuple(Choice(value=str(n), label=str(n)) for n in numbers)
+
+
+def _picture_choices(*options: tuple[str, str, str]) -> tuple[Choice, ...]:
+    """options are (value, label, glyph)."""
+    return tuple(
+        Choice(value=value, label=label, glyph=glyph)
+        for value, label, glyph in options
+    )
 
 
 @register
@@ -23,87 +37,265 @@ class BankLesson(Lesson):
     # hidden from the chapter list: a child never browses this directly
     hidden = True
 
-    # item_id, category, prompt, correct answer, two distractors
-    _ITEMS = (
-        # ---- counting (8)
-        ("b-1", "counting", "How many birds?", "3", "2", "4"),
-        ("b-2", "counting", "How many cups?", "5", "4", "6"),
-        ("b-3", "counting", "How many shoes?", "2", "1", "3"),
-        ("b-4", "counting", "How many trees?", "4", "3", "5"),
-        ("b-5", "counting", "How many chairs?", "6", "5", "7"),
-        ("b-6", "counting", "How many bananas?", "3", "2", "5"),
-        ("b-7", "counting", "How many keys?", "7", "6", "8"),
-        ("b-8", "counting", "How many eggs?", "4", "2", "6"),
-        # ---- words (8)
-        ("b-9", "words", "Which animal says meow?", "Cat", "Dog", "Cow"),
-        ("b-10", "words", "Which one do we drink?", "Water", "Sand", "Stone"),
-        ("b-11", "words", "Which one is red?", "Apple", "Leaf", "Sky"),
-        ("b-12", "words", "Which one can fly?", "Bird", "Fish", "Cat"),
-        ("b-13", "words", "Which one is cold?", "Ice", "Fire", "Sun"),
-        ("b-14", "words", "Which one do we wear?", "Shirt", "Chair", "Plate"),
-        ("b-15", "words", "Which one has wheels?", "Car", "Tree", "House"),
-        ("b-16", "words", "Which one is soft?", "Pillow", "Rock", "Glass"),
-        # ---- shapes (8)
-        ("b-17", "shapes", "Which shape is round?", "Circle", "Square", "Triangle"),
-        ("b-18", "shapes", "Which shape has 3 sides?", "Triangle", "Circle", "Square"),
-        ("b-19", "shapes", "Which shape has 4 sides?", "Square", "Circle", "Triangle"),
-        ("b-20", "shapes", "Which shape is like a ball?", "Circle", "Square", "Triangle"),
-        ("b-21", "shapes", "Which shape has no corners?", "Circle", "Square", "Triangle"),
-        ("b-22", "shapes", "Which shape is like a box?", "Square", "Circle", "Triangle"),
-        ("b-23", "shapes", "Which shape is like a roof?", "Triangle", "Circle", "Square"),
-        ("b-24", "shapes", "Which shape has the most sides?", "Square", "Circle", "Triangle"),
+    # Counting: item_id, category, prompt, visual, choices
+    _COUNTING = (
+        ("b-1", "How many cups?", "\u2615" * 5, _count_choices(4, 5)),
+        ("b-2", "How many birds?", "\U0001F426" * 3, _count_choices(2, 3)),
+        ("b-3", "How many shoes?", "\U0001F45F" * 2, _count_choices(1, 2)),
+        ("b-4", "How many trees?", "\U0001F333" * 4, _count_choices(3, 4)),
+        ("b-5", "How many chairs?", "\U0001FA91" * 6, _count_choices(5, 6)),
+        ("b-6", "How many bananas?", "\U0001F34C" * 3, _count_choices(3, 4)),
+        ("b-7", "How many keys?", "\U0001F511" * 7, _count_choices(6, 7)),
+        ("b-8", "How many eggs?", "\U0001F95A" * 4, _count_choices(2, 4)),
+    )
+
+    # Everything else answers with a picture, so the choice itself is readable
+    _PICTURE = (
+        (
+            "b-9",
+            "words",
+            "Which animal says meow?",
+            _picture_choices(
+                ("Cat", "Cat", "\U0001F431"),
+                ("Dog", "Dog", "\U0001F436"),
+                ("Cow", "Cow", "\U0001F42E"),
+            ),
+        ),
+        (
+            "b-10",
+            "words",
+            "Which one do we drink?",
+            _picture_choices(
+                ("Water", "Water", "\U0001F4A7"),
+                ("Sand", "Sand", "\U0001F3D6"),
+                ("Stone", "Stone", "\U0001FAA8"),
+            ),
+        ),
+        (
+            "b-11",
+            "words",
+            "Which one is red?",
+            _picture_choices(
+                ("Apple", "Apple", "\U0001F34E"),
+                ("Leaf", "Leaf", "\U0001F343"),
+                ("Sky", "Sky", "\u2601"),
+            ),
+        ),
+        (
+            "b-12",
+            "words",
+            "Which one can fly?",
+            _picture_choices(
+                ("Bird", "Bird", "\U0001F426"),
+                ("Fish", "Fish", "\U0001F41F"),
+                ("Cat", "Cat", "\U0001F431"),
+            ),
+        ),
+        (
+            "b-13",
+            "words",
+            "Which one is cold?",
+            _picture_choices(
+                ("Ice", "Ice", "\U0001F9CA"),
+                ("Fire", "Fire", "\U0001F525"),
+                ("Sun", "Sun", "\u2600"),
+            ),
+        ),
+        (
+            "b-14",
+            "words",
+            "Which one do we wear?",
+            _picture_choices(
+                ("Shirt", "Shirt", "\U0001F455"),
+                ("Chair", "Chair", "\U0001FA91"),
+                ("Plate", "Plate", "\U0001F37D"),
+            ),
+        ),
+        (
+            "b-15",
+            "words",
+            "Which one has wheels?",
+            _picture_choices(
+                ("Car", "Car", "\U0001F697"),
+                ("Tree", "Tree", "\U0001F333"),
+                ("House", "House", "\U0001F3E0"),
+            ),
+        ),
+        (
+            "b-16",
+            "words",
+            "Which one is soft?",
+            _picture_choices(
+                ("Pillow", "Pillow", "\U0001F6CF"),
+                ("Rock", "Rock", "\U0001FAA8"),
+                ("Glass", "Glass", "\U0001F943"),
+            ),
+        ),
+        (
+            "b-17",
+            "shapes",
+            "Which shape is round?",
+            _picture_choices(
+                ("Circle", "Circle", "\u25CF"),
+                ("Square", "Square", "\u25A0"),
+                ("Triangle", "Triangle", "\u25B2"),
+            ),
+        ),
+        (
+            "b-18",
+            "shapes",
+            "Which shape has 3 sides?",
+            _picture_choices(
+                ("Triangle", "Triangle", "\u25B2"),
+                ("Circle", "Circle", "\u25CF"),
+                ("Square", "Square", "\u25A0"),
+            ),
+        ),
+        (
+            "b-19",
+            "shapes",
+            "Which shape has 4 sides?",
+            _picture_choices(
+                ("Square", "Square", "\u25A0"),
+                ("Circle", "Circle", "\u25CF"),
+                ("Triangle", "Triangle", "\u25B2"),
+            ),
+        ),
+        (
+            "b-20",
+            "shapes",
+            "Which shape is like a ball?",
+            _picture_choices(
+                ("Circle", "Circle", "\u25CF"),
+                ("Square", "Square", "\u25A0"),
+                ("Triangle", "Triangle", "\u25B2"),
+            ),
+        ),
+        (
+            "b-21",
+            "shapes",
+            "Which shape has no corners?",
+            _picture_choices(
+                ("Circle", "Circle", "\u25CF"),
+                ("Square", "Square", "\u25A0"),
+                ("Triangle", "Triangle", "\u25B2"),
+            ),
+        ),
+        (
+            "b-22",
+            "shapes",
+            "Which shape is like a box?",
+            _picture_choices(
+                ("Square", "Square", "\u25A0"),
+                ("Circle", "Circle", "\u25CF"),
+                ("Triangle", "Triangle", "\u25B2"),
+            ),
+        ),
+        (
+            "b-23",
+            "shapes",
+            "Which shape is like a roof?",
+            _picture_choices(
+                ("Triangle", "Triangle", "\u25B2"),
+                ("Circle", "Circle", "\u25CF"),
+                ("Square", "Square", "\u25A0"),
+            ),
+        ),
+        (
+            "b-24",
+            "shapes",
+            "Which shape has the most sides?",
+            _picture_choices(
+                ("Square", "Square", "\u25A0"),
+                ("Circle", "Circle", "\u25CF"),
+                ("Triangle", "Triangle", "\u25B2"),
+            ),
+        ),
     )
 
     def __init__(self) -> None:
-        self._by_id = {iid: (cat, prompt, ans, a, b) for iid, cat, prompt, ans, a, b in self._ITEMS}
+        self._all: list[dict] = []
+        for iid, prompt, visual, choices in self._COUNTING:
+            self._all.append(
+                {
+                    "question_id": iid,
+                    "category": "counting",
+                    "prompt": prompt,
+                    "visual": visual,
+                    "choices": choices,
+                }
+            )
+        for iid, category, prompt, choices in self._PICTURE:
+            self._all.append(
+                {
+                    "question_id": iid,
+                    "category": category,
+                    "prompt": prompt,
+                    "visual": None,
+                    "choices": choices,
+                }
+            )
+        # the first choice in each definition is the correct one
+        self._answers = {
+            entry["question_id"]: entry["choices"][0].value for entry in self._all
+        }
 
     @property
     def item_count(self) -> int:
-        return len(self._ITEMS)
+        return len(self._all)
 
     def item(self, index: int) -> Item:
-        iid, category, prompt, answer, other_a, other_b = self._ITEMS[index]
-        choices = [answer, other_a, other_b]
+        entry = self._all[index]
+        choices = list(entry["choices"])
+        # rotate so the right answer is not always in the same place
         shift = index % len(choices)
         choices = choices[shift:] + choices[:shift]
         return Item(
-            item_id=iid,
-            prompt=prompt,
-            audio=f"{self.lesson_id}/{iid}.mp3",
-            choices=tuple(Choice(value=c, label=c) for c in choices),
+            item_id=entry["question_id"],
+            prompt=entry["prompt"],
+            audio=f"{self.lesson_id}/{entry['question_id']}.mp3",
+            visual=entry["visual"],
+            choices=tuple(choices),
         )
 
     def grade(self, item: Item, answer: str) -> GradeResult:
-        record = self._by_id.get(item.item_id)
-        if record is None:
+        expected = self._answers.get(item.item_id)
+        if expected is None:
             return GradeResult(correct=False, hint="Try again.", points=0)
-        expected = record[2]
         correct = answer.strip().lower() == expected.strip().lower()
         return GradeResult(
             correct=correct,
-            hint=None if correct else "Not that one. Read it once more.",
+            hint=None if correct else "Not that one. Have another look.",
             points=10 if correct else 0,
         )
 
     # ---- helpers used by the dashboard -------------------------------
     def catalogue(self) -> list[dict]:
-        """Every question, for the teacher's picker."""
+        """Every question, for the teacher's picker.
+
+        The picture is included: a teacher choosing between "How many cups?"
+        and "How many birds?" should see what the child will see.
+        """
         return [
             {
-                "question_id": iid,
-                "category": category,
-                "prompt": prompt,
-                "answer": answer,
-                "choices": [answer, other_a, other_b],
+                "question_id": entry["question_id"],
+                "category": entry["category"],
+                "prompt": entry["prompt"],
+                "visual": entry["visual"],
+                "answer": self._answers[entry["question_id"]],
+                "choices": [
+                    {"value": c.value, "label": c.label, "glyph": c.glyph}
+                    for c in entry["choices"]
+                ],
             }
-            for iid, category, prompt, answer, other_a, other_b in self._ITEMS
+            for entry in self._all
         ]
 
     def question_ids(self) -> list[str]:
-        return [iid for iid, *_ in self._ITEMS]
+        return [entry["question_id"] for entry in self._all]
 
     def by_id(self, question_id: str) -> Item | None:
-        for index, (iid, *_rest) in enumerate(self._ITEMS):
-            if iid == question_id:
+        for index, entry in enumerate(self._all):
+            if entry["question_id"] == question_id:
                 return self.item(index)
         return None

@@ -448,10 +448,16 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
                               )
                             }
                           />
-                          <span>
-                            {q.prompt}
-                            <span className="muted" style={{ marginLeft: 6, fontSize: 14 }}>
-                              → {q.answer}
+                          {/* the teacher sees exactly what the child will see */}
+                          <span
+                            style={{ display: 'grid', gap: 2, flex: 1 }}
+                          >
+                            <span>{q.prompt}</span>
+                            <span style={{ fontSize: 20, lineHeight: 1.2 }}>
+                              {q.visual ??
+                                q.choices
+                                  .map((c) => c.glyph ?? c.label)
+                                  .join('  ')}
                             </span>
                           </span>
                         </label>

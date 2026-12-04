@@ -110,6 +110,12 @@ The separation is enforced, not just shown:
 | Bank B is not a chapter | hidden from `chapters()` and from `/api/lessons` | `test_the_bank_is_not_one_of_the_chapters` |
 | A child sees only tests sent to them | `test-<id>` resolves through the assignment row | `test_a_child_cannot_open_someone_elses_test` |
 | Nothing appears if no test was sent | the chapter is omitted entirely | `test_a_child_with_no_test_sees_only_the_curriculum` |
+| **Every bank question is picture-answerable** | counting shows the objects; the rest answer with pictures | `test_every_bank_question_is_answerable_without_reading` |
+
+That last rule was a defect caught in review: the first version of the bank was
+text only — "How many cups?" with no cups on screen. A child who cannot read has
+nothing to answer from, so the same rule that governs the curriculum now governs
+the bank, and a test fails if a future question is added without a picture.
 
 ![the child's view of both banks](evidence/16-child-home-tasks.png)
 

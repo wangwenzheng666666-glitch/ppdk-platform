@@ -105,6 +105,7 @@ async function main() {
     ['First letter', '14-lesson-literacy'],
     ['Find the shape', '15-lesson-shapes'],
     ['What is in the picture?', '18-lesson-picture'],
+    ['Week 1 check', '23-test-item'],
   ]
 
   for (const [title, name] of wanted) {

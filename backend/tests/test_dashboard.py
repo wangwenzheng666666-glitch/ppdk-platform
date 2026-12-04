@@ -62,8 +62,25 @@ def test_the_bank_has_at_least_24_questions(client, teacher):
     categories = {q["category"] for q in bank}
     assert {"counting", "words", "shapes"} <= categories
     for question in bank:
-        assert len(question["choices"]) == 3
-        assert question["answer"] in question["choices"]
+        # counting offers two numbers; the rest offer three pictures
+        assert len(question["choices"]) >= 2
+        values = [c["value"] for c in question["choices"]]
+        assert question["answer"] in values
+
+
+def test_every_bank_question_is_answerable_without_reading(client, teacher):
+    """The same rule as the curriculum: these children cannot read.
+
+    Reported from use: 'How many cups?' with no cups on screen. Every question
+    must show either something to look at or pictures on the buttons.
+    """
+    bank = client.get("/api/dashboard/bank", headers=teacher).json()
+    unreadable = [
+        q["prompt"]
+        for q in bank
+        if not q.get("visual") and not all(c.get("glyph") for c in q["choices"])
+    ]
+    assert unreadable == [], f"these questions need a picture: {unreadable}"
 
 
 def test_a_child_cannot_browse_the_bank(client, child):
