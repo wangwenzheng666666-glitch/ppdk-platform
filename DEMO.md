@@ -185,6 +185,7 @@ cd frontend; npm test
 |---|---|
 | Backend not answering | Switch to the terminal, restart `uvicorn`, say "I will restart the service" and continue |
 | Offline segment: badge does not appear | Check DevTools throttling is really **Offline**; the badge reads `navigator.onLine` |
+| Offline segment: no answer buttons at all | You cut the network **before** opening the activity. Enter the activity while still online (that loads the question and prefetches the next one), then cut it. A cold start offline legitimately shows "This question is not available offline yet." |
 | New lesson does not appear | The backend must be restarted — discovery runs at startup |
 | Evidence panel empty | It resets on reload; tap two answers before opening it |
 
