@@ -330,6 +330,11 @@ button:disabled {
   box-shadow: var(--shadow-lg);
 }
 
+/* one activity in a chapter should not stretch across the whole row */
+.lesson-grid > .lesson-card:only-child {
+  max-width: 460px;
+}
+
 .lesson-card .name {
   font-size: 26px;
   font-weight: 800;

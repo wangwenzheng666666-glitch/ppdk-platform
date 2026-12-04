@@ -42,14 +42,18 @@ def summary(child_id: str) -> dict[str, dict[str, int]]:
 
     out: dict[str, dict[str, int]] = {}
     for lesson in registry.all_lessons():
-        got = counts.get(lesson.lesson_id, {"solved": 0, "attempted": 0})
         total = lesson.item_count
+        # an activity with no questions has no progress to report, and listing
+        # it would contradict the activity list the client just received
+        if total == 0:
+            continue
+        got = counts.get(lesson.lesson_id, {"solved": 0, "attempted": 0})
         solved = min(got["solved"], total)
         out[lesson.lesson_id] = {
             "solved": solved,
             "total": total,
             "attempted": got["attempted"],
-            "percent": round(solved / total * 100) if total else 0,
+            "percent": round(solved / total * 100),
         }
     return out
 

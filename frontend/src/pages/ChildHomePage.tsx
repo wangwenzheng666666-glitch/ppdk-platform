@@ -123,8 +123,11 @@ export function ChildHomePage({
         </div>
       )}
 
-      {/* one block per curriculum chapter, in the order the teacher set out */}
-      {chapters.map((chapter) => (
+      {/* one block per curriculum chapter, in the order the teacher set out.
+          A chapter with no questions yet (the teacher's own) is left out. */}
+      {chapters
+        .filter((chapter) => chapter.item_count > 0)
+        .map((chapter) => (
         <section key={chapter.chapter_id} style={{ display: 'grid', gap: 'var(--s2)' }}>
           <div className="chapter-head">
             <span className="chapter-number" aria-hidden="true">

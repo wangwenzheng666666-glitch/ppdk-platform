@@ -440,3 +440,121 @@ def test_points_cannot_be_taken_away(client, teacher):
     before = client.get("/api/dashboard/children", headers=teacher).json()
     adi = next(x for x in before if x["child_id"] == CHILD_1)
     assert adi["points"] == 0
+# ------------------------------------------------------- teacher's questions
+def test_a_teacher_can_write_a_question(client, teacher):
+    r = client.post(
+        "/api/dashboard/questions", headers=teacher,
+        json={
+            "prompt": "What colour is the sky?",
+            "answer": "Blue",
+            "distractor_a": "Red",
+            "distractor_b": "Green",
+            "visual": "CZ",
+        },
+    )
+    assert r.status_code == 201
+    body = r.json()
+    assert body["prompt"] == "What colour is the sky?"
+    assert set(body["choices"]) == {"Blue", "Red", "Green"}
+
+
+def test_own_questions_get_their_own_chapter(client, teacher, child):
+    """The review point: a teacher's questions must not mix with the bank."""
+    before = client.get("/api/lessons/chapters", headers=child).json()
+    assert all(c["item_count"] > 0 for c in before), "no empty chapter at the start"
+
+    client.post(
+        "/api/dashboard/questions", headers=teacher,
+        json={
+            "prompt": "Which animal says woof?",
+            "answer": "Dog",
+            "distractor_a": "Cat",
+            "distractor_b": "Cow",
+        },
+    )
+
+    after = client.get("/api/lessons/chapters", headers=child).json()
+    teacher_chapter = next(
+        c for c in after if c["chapter_id"] == "ch-0"
+    )
+    assert teacher_chapter["title"] == "From your teacher"
+    assert teacher_chapter["item_count"] == 1
+    # and the built-in chapters are untouched
+    builtin = [c for c in after if c["chapter_id"] != "ch-0"]
+    assert [c["item_count"] for c in builtin] == [c["item_count"] for c in before]
+
+
+def test_a_child_can_answer_a_teacher_question(client, teacher, child):
+    created = client.post(
+        "/api/dashboard/questions", headers=teacher,
+        json={
+            "prompt": "How many legs does a dog have?",
+            "answer": "4",
+            "distractor_a": "2",
+            "distractor_b": "6",
+        },
+    ).json()
+
+    item = client.get("/api/lessons/teacher/items/0", headers=child).json()
+    assert item["prompt"] == "How many legs does a dog have?"
+
+    r = client.post(
+        "/api/attempts", headers=child,
+        json={
+            "lesson_id": "teacher",
+            "item_id": item["item_id"],
+            "answer": "4",
+        },
+    )
+    assert r.status_code == 200
+    assert r.json()["correct"] is True
+    assert r.json()["points_awarded"] == 10
+    assert created["question_id"] == item["item_id"]
+
+
+def test_a_question_needs_three_different_answers(client, teacher):
+    r = client.post(
+        "/api/dashboard/questions", headers=teacher,
+        json={
+            "prompt": "Same answers",
+            "answer": "Red",
+            "distractor_a": "red",
+            "distractor_b": "Blue",
+        },
+    )
+    assert r.status_code == 422
+
+
+def test_a_teacher_can_delete_a_question(client, teacher, child):
+    created = client.post(
+        "/api/dashboard/questions", headers=teacher,
+        json={
+            "prompt": "Temporary",
+            "answer": "A",
+            "distractor_a": "B",
+            "distractor_b": "C",
+        },
+    ).json()
+
+    r = client.delete(
+        f"/api/dashboard/questions/{created['question_id']}", headers=teacher
+    )
+    assert r.status_code == 204
+
+    chapters = client.get("/api/lessons/chapters", headers=child).json()
+    assert all(c["chapter_id"] != "ch-0" for c in chapters), (
+        "an empty chapter should not be advertised to the child"
+    )
+
+
+def test_a_child_cannot_write_questions(client, child):
+    r = client.post(
+        "/api/dashboard/questions", headers=child,
+        json={
+            "prompt": "Mine",
+            "answer": "A",
+            "distractor_a": "B",
+            "distractor_b": "C",
+        },
+    )
+    assert r.status_code == 403

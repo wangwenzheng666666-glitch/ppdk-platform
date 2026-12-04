@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from ..auth import current_user, require_teacher
 from ..core import registry
 from ..models.entities import User
+from ..repositories import question_repo
 from ..services import dashboard_service, reward_service
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
@@ -107,7 +108,6 @@ def award_reward(body: RewardIn, user: User = Depends(require_teacher)) -> dict:
 def summary_report(user: User = Depends(require_teacher)) -> dict:
     return dashboard_service.summary_report()
 
-
 @router.get("/children/{child_id}/report")
 def child_report(child_id: str, user: User = Depends(require_teacher)) -> dict:
     try:
@@ -160,3 +160,56 @@ def reset_data(body: ResetIn, user: User = Depends(require_teacher)) -> dict:
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, f"unknown child {body.child_id!r}"
         )
+
+# -------------------------------------------------------------- own questions
+class QuestionIn(BaseModel):
+    prompt: str = Field(min_length=3, max_length=160)
+    answer: str = Field(min_length=1, max_length=40)
+    distractor_a: str = Field(min_length=1, max_length=40)
+    distractor_b: str = Field(min_length=1, max_length=40)
+    visual: str | None = Field(default=None, max_length=8)
+
+
+def _question_out(q) -> dict:
+    return {
+        "question_id": q.question_id,
+        "prompt": q.prompt,
+        "visual": q.visual,
+        "answer": q.answer,
+        "choices": [q.answer, q.distractor_a, q.distractor_b],
+        "created_by": q.created_by,
+        "created_at": q.created_at,
+    }
+
+
+@router.get("/questions")
+def list_questions(user: User = Depends(require_teacher)) -> list[dict]:
+    """Questions the teacher wrote, kept apart from the built-in bank."""
+    return [_question_out(q) for q in question_repo.list_all()]
+
+
+@router.post("/questions", status_code=status.HTTP_201_CREATED)
+def create_question(body: QuestionIn, user: User = Depends(require_teacher)) -> dict:
+    answer = body.answer.strip()
+    a = body.distractor_a.strip()
+    b = body.distractor_b.strip()
+    if len({answer.lower(), a.lower(), b.lower()}) != 3:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "the three answers must be different from each other",
+        )
+    question = question_repo.create(
+        prompt=body.prompt.strip(),
+        answer=answer,
+        distractor_a=a,
+        distractor_b=b,
+        created_by=user.user_id,
+        visual=(body.visual or None),
+    )
+    return _question_out(question)
+
+
+@router.delete("/questions/{question_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_question(question_id: str, user: User = Depends(require_teacher)) -> None:
+    if not question_repo.delete(question_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "question does not exist")

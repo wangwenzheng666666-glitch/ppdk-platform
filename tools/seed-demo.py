@@ -110,6 +110,21 @@ def main() -> None:
          token=teacher)
     print("gave Adi a 15 point reward")
 
+    # the teacher's own questions, kept in their own chapter. Only seeded once,
+    # because running this script twice should not duplicate them.
+    existing = call("/api/dashboard/questions", token=teacher)
+    if not existing:
+        for prompt, answer, a, b, visual in (
+            ("What colour is the sky?", "Blue", "Red", "Green", "\u2601\uFE0F"),
+            ("Which one says woof?", "Dog", "Cat", "Cow", "\U0001F436"),
+        ):
+            call("/api/dashboard/questions", "POST",
+                 {"prompt": prompt, "answer": answer, "distractor_a": a,
+                  "distractor_b": b, "visual": visual}, token=teacher)
+        print("added 2 questions of the teacher's own")
+    else:
+        print(f"teacher already has {len(existing)} own questions")
+
     report = call("/api/dashboard/reports", token=teacher)
     totals = report["totals"]
     print()

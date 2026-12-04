@@ -122,10 +122,14 @@ async function main() {
   await sleep(2600)
   await shot(ws, '17-teacher-dashboard-full', true)
 
-  // the dashboard is three tabs now
+  // the dashboard is four tabs now
   console.log('tasks tab:', await clickByText(ws, 'Tasks & rewards'))
   await sleep(1200)
   await shot(ws, '21-teacher-tasks', true)
+
+  console.log('questions tab:', await clickByText(ws, 'My questions'))
+  await sleep(1400)
+  await shot(ws, '22-teacher-questions', true)
 
   console.log('children tab:', await clickByText(ws, 'Children'))
   await sleep(1000)

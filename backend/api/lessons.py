@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api/lessons", tags=["lessons"])
 
 @router.get("")
 def list_lessons(user: User = Depends(current_user)) -> list[dict]:
-    """Every discovered activity, with its item count and its chapter."""
+    """Every discovered activity that actually has questions, with its chapter."""
     return [
         {
             "lesson_id": lesson.lesson_id,
@@ -25,6 +25,10 @@ def list_lessons(user: User = Depends(current_user)) -> list[dict]:
             "chapter_order": lesson.chapter_order,
         }
         for lesson in registry.all_lessons()
+        # an activity with no items cannot be started, so it is not listed.
+        # This is how the teacher's own chapter appears once they write a
+        # question and disappears again when the last one is deleted.
+        if lesson.item_count > 0
     ]
 
 

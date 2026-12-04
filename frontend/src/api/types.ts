@@ -195,3 +195,14 @@ export interface MyProgress {
   percent: number
   chapters: ChapterProgress[]
 }
+
+/** A question the teacher wrote, stored apart from the built-in bank. */
+export interface TeacherQuestion {
+  question_id: string
+  prompt: string
+  visual: string | null
+  answer: string
+  choices: string[]
+  created_by: string
+  created_at: string
+}

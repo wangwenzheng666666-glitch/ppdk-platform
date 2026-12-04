@@ -21,6 +21,7 @@ import type {
   MyProgress,
   SessionPayload,
   SummaryReport,
+  TeacherQuestion,
 } from './types'
 
 export type SubmitResult =
@@ -133,6 +134,31 @@ export class ApiClient {
   // ------------------------------------------------------------- reading
   listLessons(): Promise<LessonSummary[]> {
     return this.request<LessonSummary[]>('/api/lessons')
+  }
+
+  // ------------------------------------------- teacher: own questions
+  listQuestions(): Promise<TeacherQuestion[]> {
+    return this.request<TeacherQuestion[]>('/api/dashboard/questions')
+  }
+
+  createQuestion(input: {
+    prompt: string
+    answer: string
+    distractor_a: string
+    distractor_b: string
+    visual?: string
+  }): Promise<TeacherQuestion> {
+    return this.request<TeacherQuestion>('/api/dashboard/questions', {
+      method: 'POST',
+      body: JSON.stringify(input),
+    })
+  }
+
+  async deleteQuestion(questionId: string): Promise<void> {
+    await this.request<void>(
+      `/api/dashboard/questions/${encodeURIComponent(questionId)}`,
+      { method: 'DELETE' },
+    )
   }
 
   /** The signed-in child's own progress. */

@@ -81,7 +81,8 @@ the curriculum, rather than as one flat list.
 | **3 · Shapes** | Find the shape | cognitive | 8 | hears "find the circle" and picks the drawn shape |
 | | Find the same shape | cognitive | 8 | sees a shape and picks its match |
 
-50 questions across three chapters and six activities.
+50 questions across three chapters and six activities, plus a fourth chapter
+that holds **the teacher's own questions** (see below).
 
 Chapters and the order inside them are declared on the lesson class
 (`chapter_id`, `chapter_title`, `chapter_order`, `lesson_order`), so adding a
@@ -143,7 +144,27 @@ The dashboard is three tabs, because it had grown into one long scroll:
 |---|---|---|
 | **Children** | the class table: points, completion, tasks, chapters, and a **View** button per child | every session |
 | **Tasks & rewards** | set a task (child → chapter → activity) and give a reward | now and then |
+| **My questions** | write a question; list and delete the ones written | when the class needs its own material |
 | **Reports** | tasks set, recent rewards, one child's per-question record, and the data reset | when reviewing |
+
+### The teacher's own questions
+
+![teacher questions](evidence/22-teacher-questions.png)
+
+The built-in activities and the teacher's own questions are kept apart on
+purpose:
+
+| | Built-in bank | The teacher's questions |
+|---|---|---|
+| Where it lives | code, `backend/core/lessons/` | the `teacher_questions` table |
+| Who changes it | a developer, with a release | the teacher, during the year |
+| Where the child sees it | Chapters 1–3 | its **own chapter**, “From your teacher” |
+| When it is empty | never | disappears from the child's screen |
+
+The teacher writes a question, three answers (one correct), and an optional
+picture. It appears in the child's chapter list as a separate section and never
+mixes with "Chapter 1 · Numbers". Two of the three answers must differ, which is
+enforced server-side.
 
 ![teacher dashboard](evidence/12-teacher-sees-synced-progress.png)
 

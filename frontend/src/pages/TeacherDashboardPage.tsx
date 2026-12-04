@@ -5,6 +5,7 @@ import type {
   ChildRow,
   LessonSummary,
   SummaryReport,
+  TeacherQuestion,
 } from '../api/types'
 import { avatarSrc } from '../avatar'
 
@@ -75,12 +76,22 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
   const [rewardReason, setRewardReason] = useState('')
   const [busy, setBusy] = useState(false)
   // this was one long page; it is three focused views now
-  const [tab, setTab] = useState<'children' | 'tasks' | 'reports'>('children')
+  const [tab, setTab] = useState<'children' | 'tasks' | 'questions' | 'reports'>(
+    'children',
+  )
 
   // "view answers" and "clear data"
   const [detail, setDetail] = useState<ChildReport | null>(null)
   const [resetScope, setResetScope] = useState('all')
   const [confirmingReset, setConfirmingReset] = useState(false)
+
+  // the teacher's own questions, kept apart from the built-in bank
+  const [questions, setQuestions] = useState<TeacherQuestion[]>([])
+  const [qPrompt, setQPrompt] = useState('')
+  const [qVisual, setQVisual] = useState('')
+  const [qAnswer, setQAnswer] = useState('')
+  const [qA, setQA] = useState('')
+  const [qB, setQB] = useState('')
 
   async function refresh() {
     setLoading(true)
@@ -93,6 +104,11 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
       setRows(children)
       setLessons(catalogue)
       setReport(summary)
+      // a failure here must not hide the class table, so it is separate
+      client
+        .listQuestions()
+        .then(setQuestions)
+        .catch(() => undefined)
       setError(null)
       setAssignChild((prev) => prev || children[0]?.child_id || '')
       setAssignLesson((prev) => prev || catalogue[0]?.lesson_id || '')
@@ -180,9 +196,57 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
     }
   }
 
+  async function submitQuestion(e: React.FormEvent) {
+    e.preventDefault()
+    if (busy) return
+    const fields = [qAnswer.trim(), qA.trim(), qB.trim()]
+    if (fields.some((f) => !f)) {
+      setError('All three answers are needed.')
+      return
+    }
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      await client.createQuestion({
+        prompt: qPrompt.trim(),
+        answer: fields[0],
+        distractor_a: fields[1],
+        distractor_b: fields[2],
+        visual: qVisual.trim() || undefined,
+      })
+      setNotice('Added. Children now see it under “From your teacher”.')
+      setQPrompt('')
+      setQVisual('')
+      setQAnswer('')
+      setQA('')
+      setQB('')
+      await refresh()
+    } catch (err) {
+      const status = (err as { status?: number }).status
+      setError(
+        status === 422
+          ? 'The three answers must be different from each other.'
+          : 'Could not add that question.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function removeQuestion(questionId: string) {
+    setError(null)
+    try {
+      await client.deleteQuestion(questionId)
+      setNotice('Question removed.')
+      await refresh()
+    } catch {
+      setError('Could not remove that question.')
+    }
+  }
+
   /** Two clicks, because deleting recorded work is not undoable. */
-  async function doReset() {
-    if (!confirmingReset) {
+  async function doReset() {    if (!confirmingReset) {
       setConfirmingReset(true)
       setNotice(null)
       return
@@ -271,6 +335,7 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
           [
             ['children', 'Children'],
             ['tasks', 'Tasks & rewards'],
+            ['questions', 'My questions'],
             ['reports', 'Reports'],
           ] as const
         ).map(([id, label]) => (
@@ -477,6 +542,136 @@ export function TeacherDashboardPage({ client, onExit }: Props) {
           </div>
         </form>
       </div>
+        </>
+      )}
+
+      {/* ---------------- the teacher's own questions ---------------- */}
+      {tab === 'questions' && (
+        <>
+          <form className="card" onSubmit={submitQuestion}>
+            <h2 className="section-head">Write a question</h2>
+            <p className="muted" style={{ marginTop: 0 }}>
+              These are yours. They appear in their own chapter, “From your
+              teacher”, and never mix with the built-in activities.
+            </p>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                gap: 'var(--s3)',
+              }}
+            >
+              <label className="field" style={{ gridColumn: '1 / -1' }}>
+                <span>Question</span>
+                <input
+                  type="text"
+                  value={qPrompt}
+                  onChange={(e) => setQPrompt(e.target.value)}
+                  placeholder="What colour is the sky?"
+                  required
+                />
+              </label>
+              <label className="field">
+                <span>Picture (optional emoji)</span>
+                <input
+                  type="text"
+                  value={qVisual}
+                  onChange={(e) => setQVisual(e.target.value)}
+                  placeholder="☁️"
+                  maxLength={4}
+                />
+              </label>
+              <label className="field">
+                <span>Correct answer</span>
+                <input
+                  type="text"
+                  value={qAnswer}
+                  onChange={(e) => setQAnswer(e.target.value)}
+                  placeholder="Blue"
+                  required
+                />
+              </label>
+              <label className="field">
+                <span>Wrong answer 1</span>
+                <input
+                  type="text"
+                  value={qA}
+                  onChange={(e) => setQA(e.target.value)}
+                  placeholder="Red"
+                  required
+                />
+              </label>
+              <label className="field">
+                <span>Wrong answer 2</span>
+                <input
+                  type="text"
+                  value={qB}
+                  onChange={(e) => setQB(e.target.value)}
+                  placeholder="Green"
+                  required
+                />
+              </label>
+            </div>
+            <div style={{ marginTop: 'var(--s3)' }}>
+              <button
+                type="submit"
+                className="primary"
+                disabled={busy || !qPrompt.trim()}
+              >
+                Add question
+              </button>
+            </div>
+          </form>
+
+          <div className="card">
+            <h2 className="section-head">Your questions ({questions.length})</h2>
+            {questions.length === 0 ? (
+              <p className="muted">
+                None yet. Children see nothing extra until you add one.
+              </p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>Question</th>
+                    <th>Correct</th>
+                    <th>The other two</th>
+                    <th>Added</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {questions.map((q) => (
+                    <tr key={q.question_id}>
+                      <td>
+                        {q.visual && (
+                          <span aria-hidden="true" style={{ marginRight: 8 }}>
+                            {q.visual}
+                          </span>
+                        )}
+                        {q.prompt}
+                      </td>
+                      <td style={{ fontWeight: 700 }}>{q.answer}</td>
+                      <td className="muted">
+                        {q.choices.filter((c) => c !== q.answer).join(' · ')}
+                      </td>
+                      <td className="mono" style={{ fontSize: 14 }}>
+                        {q.created_at}
+                      </td>
+                      <td>
+                        <button
+                          style={{ minHeight: 48, minWidth: 84, fontSize: 15 }}
+                          onClick={() => void removeQuestion(q.question_id)}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
         </>
       )}
 

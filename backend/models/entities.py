@@ -60,6 +60,20 @@ class RewardEvent:
 
 
 @dataclass(frozen=True)
+class TeacherQuestion:
+    """A question a teacher wrote, stored apart from the built-in bank."""
+
+    question_id: str
+    prompt: str
+    visual: str | None
+    answer: str
+    distractor_a: str
+    distractor_b: str
+    created_by: str
+    created_at: str
+
+
+@dataclass(frozen=True)
 class AttemptOutcome:
     """What the API returns after one submitted answer."""
 

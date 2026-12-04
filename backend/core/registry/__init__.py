@@ -76,11 +76,19 @@ def chapters() -> list[dict]:
         )
 
     ordered = sorted(grouped.values(), key=lambda c: (c["order"], c["chapter_id"]))
-    for number, chapter in enumerate(ordered, start=1):
-        chapter["number"] = number
+    visible = []
+    for chapter in ordered:
         chapter["item_count"] = sum(l["item_count"] for l in chapter["lessons"])
         chapter["lessons"].sort(key=lambda l: l["lesson_order"])
-    return ordered
+        # a chapter with nothing in it is not offered to anyone; this is how the
+        # teacher's own chapter disappears again when their last question goes
+        if chapter["item_count"] == 0:
+            continue
+        visible.append(chapter)
+
+    for number, chapter in enumerate(visible, start=1):
+        chapter["number"] = number
+    return visible
 
 
 def get(lesson_id: str) -> Lesson | None:

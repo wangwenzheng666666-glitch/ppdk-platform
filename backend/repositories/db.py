@@ -71,6 +71,18 @@ CREATE TABLE IF NOT EXISTS reward_events (
     awarded_by TEXT NOT NULL,
     awarded_at TEXT NOT NULL
 );
+
+-- questions a teacher writes, kept apart from the built-in activity bank
+CREATE TABLE IF NOT EXISTS teacher_questions (
+    question_id  TEXT PRIMARY KEY,
+    prompt       TEXT NOT NULL,
+    visual       TEXT,
+    answer       TEXT NOT NULL,
+    distractor_a TEXT NOT NULL,
+    distractor_b TEXT NOT NULL,
+    created_by   TEXT NOT NULL,
+    created_at   TEXT NOT NULL
+);
 """
 
 # Demo credential. Documented in the README; a real deployment would provision
