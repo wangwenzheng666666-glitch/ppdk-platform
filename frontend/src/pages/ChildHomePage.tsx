@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ApiClient } from '../api/client'
 import { audio } from '../audio/audioEngine'
+import { Stars } from '../components/Stars'
 import type { Chapter } from '../api/types'
 
 interface Props {
@@ -24,6 +25,7 @@ export function ChildHomePage({
   onOpenProgress,
 }: Props) {
   const [chapters, setChapters] = useState<Chapter[]>([])
+  const [points, setPoints] = useState(0)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -31,6 +33,12 @@ export function ChildHomePage({
       .listChapters()
       .then(setChapters)
       .catch(() => setError('Cannot load activities. Ask your teacher.'))
+    // the star row is the reward made visible; it is re-read every time the
+    // child comes back from an activity
+    client
+      .myProgress()
+      .then((data) => setPoints(data.points))
+      .catch(() => undefined)
   }, [client])
 
   function open(lessonId: string) {
@@ -45,7 +53,10 @@ export function ChildHomePage({
   return (
     <div className="screen">
       <div className="topbar">
-        <h1 className="title">{childName}</h1>
+        <div>
+          <h1 className="title">{childName}</h1>
+          <Stars points={points} />
+        </div>
         <button
           onClick={() => {
             void audio.unlock()

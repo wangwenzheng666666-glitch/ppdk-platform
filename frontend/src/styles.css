@@ -277,6 +277,36 @@ button:disabled {
   color: var(--ink-muted);
 }
 
+/* ---------- stars: points a child can count ---------- */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 26px;
+  line-height: 1;
+  color: #b8860b;
+}
+
+.star--empty {
+  color: var(--border-strong);
+}
+
+.star-total {
+  margin-left: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.star-more {
+  margin-left: 4px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
 /* ---------- chapter heading ---------- */
 .chapter-head {
   display: flex;
