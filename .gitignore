@@ -22,3 +22,7 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# pip leaves these behind when an install is interrupted
+/pip-*
+*.egg-info/
