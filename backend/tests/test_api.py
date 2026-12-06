@@ -101,19 +101,20 @@ def test_points_are_not_awarded_twice(client, child):
 
 
 def test_latest_answer_replaces_earlier(client, child, teacher):
+    # c-1 asks "How many apples?" and the answer is 2
     client.post(
         "/api/attempts",
         headers=child,
-        json={"lesson_id": "counting", "item_id": "c-4", "answer": "3"},
+        json={"lesson_id": "counting", "item_id": "c-1", "answer": "3"},
     )
     client.post(
         "/api/attempts",
         headers=child,
-        json={"lesson_id": "counting", "item_id": "c-4", "answer": "4"},
+        json={"lesson_id": "counting", "item_id": "c-1", "answer": "2"},
     )
     prog = client.get("/api/dashboard/children/child-1/progress", headers=teacher).json()
-    entry = next(i for i in prog["items"] if i["item_id"] == "c-4")
-    assert entry["final_answer"] == "4"
+    entry = next(i for i in prog["items"] if i["item_id"] == "c-1")
+    assert entry["final_answer"] == "2"
     assert entry["attempts"] == 2
     assert entry["solved"] is True
 

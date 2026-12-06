@@ -84,7 +84,7 @@ the curriculum, rather than as one flat list.
 
 | Chapter | Activity | Skill | Questions | What the child does |
 |---|---|---|---|---|
-| **1 · Numbers** | Count the apples | numeracy | 10 | counts the objects on screen and picks the number |
+| **1 · Numbers** | Count and compare | numeracy | 10 | counts objects, then says which of two groups has more or fewer |
 | | How many altogether? | numeracy | 8 | counts two groups and picks the total |
 | **2 · Words and sounds** | First letter | literacy | 8 | hears a word, sees its picture, picks the first letter |
 | | What is in the picture? | listening | 8 | hears the question, sees a picture, picks the matching picture |
@@ -105,7 +105,7 @@ activity appears exactly once across the chapters.
 
 | | **Bank A · the curriculum** | **Bank B · the question bank** |
 |---|---|---|
-| What it is | Chapters 1–3, 50 questions | 24 questions, 8 each of counting, words and shapes |
+| What it is | Chapters 1–3, 50 questions | 24 questions across 7 kinds of task |
 | Who put them there | shipped in code | shipped in code |
 | Who can change them | a developer, with a release | a developer, with a release |
 | What a child sees by default | **all of it** | **nothing** |

@@ -60,12 +60,28 @@ def test_the_bank_has_at_least_24_questions(client, teacher):
     bank = client.get("/api/dashboard/bank", headers=teacher).json()
     assert len(bank) >= 24
     categories = {q["category"] for q in bank}
-    assert {"counting", "words", "shapes"} <= categories
+    assert {"counting", "comparing", "sorting", "shapes"} <= categories
     for question in bank:
         # counting offers two numbers; the rest offer three pictures
         assert len(question["choices"]) >= 2
         values = [c["value"] for c in question["choices"]]
         assert question["answer"] in values
+
+
+def test_the_bank_asks_more_than_one_kind_of_question(client, teacher):
+    """Reported from use: the questions only swapped the noun.
+
+    Eighteen "how many X?" items differing by one emoji is not a bank, it is one
+    question repeated. The pool must vary what it asks.
+    """
+    bank = client.get("/api/dashboard/bank", headers=teacher).json()
+    stems = {q["prompt"] for q in bank}
+    assert len(stems) >= len(bank) * 0.6, (
+        f"only {len(stems)} distinct question stems across {len(bank)} questions"
+    )
+    # and the count-type questions must not dominate
+    counting = sum(1 for q in bank if q["prompt"].startswith("How many"))
+    assert counting <= len(bank) // 2
 
 
 def test_every_bank_question_is_answerable_without_reading(client, teacher):

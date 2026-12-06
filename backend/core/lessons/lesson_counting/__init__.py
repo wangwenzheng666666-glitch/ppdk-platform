@@ -1,7 +1,11 @@
-"""Numeracy activity: count the objects and pick the right number.
+"""Numeracy activity: counting, then comparing what was counted.
 
-The objects themselves are part of the item — a child who cannot read
-"how many apples?" has nothing to count otherwise.
+The objects are part of the item — a child who cannot read "how many apples?" has
+nothing to count otherwise.
+
+This used to be ten copies of "how many X?" differing only in the object. A
+drill has its place, but most of the lesson now asks the child to *use* the count
+they just made: which group has more, which has fewer.
 """
 
 from __future__ import annotations
@@ -9,10 +13,19 @@ from __future__ import annotations
 from ...contracts import Choice, GradeResult, Item, Lesson
 from ...registry import register
 
+GAP = "\u2003"  # em space, keeps two groups visibly apart
 
-def _num_choices(*values: int) -> tuple[Choice, ...]:
+
+def _numbers(*values: int) -> tuple[Choice, ...]:
     """Numbers stay as numerals: they are the one symbol set we teach directly."""
     return tuple(Choice(value=str(v), label=str(v)) for v in values)
+
+
+def _groups(*options: tuple[str, str, str]) -> tuple[Choice, ...]:
+    return tuple(
+        Choice(value=value, label=label, glyph=glyph)
+        for value, label, glyph in options
+    )
 
 
 @register
@@ -22,45 +35,79 @@ class CountingLesson(Lesson):
     chapter_title = "Numbers"
     chapter_order = 1
     lesson_order = 10
-    title = "Count the apples"
+    title = "Count and compare"
     skill = "numeracy"
 
-    # item_id, spoken/printed question, correct count, choice pair, object
+    # item_id, prompt, visual, answer, choices
     _ITEMS = (
-        ("c-1", "How many apples?", 2, (2, 3), "\U0001F34E"),
-        ("c-2", "How many stars?", 3, (1, 3), "\u2B50"),
-        ("c-3", "How many ducks?", 1, (1, 2), "\U0001F986"),
-        ("c-4", "How many balloons?", 4, (3, 4), "\U0001F388"),
-        ("c-5", "How many cakes?", 2, (2, 4), "\U0001F370"),
-        ("c-6", "How many flowers?", 5, (4, 5), "\U0001F338"),
-        ("c-7", "How many cars?", 3, (3, 5), "\U0001F697"),
-        ("c-8", "How many fish?", 6, (5, 6), "\U0001F41F"),
-        ("c-9", "How many pencils?", 4, (2, 4), "\u270F\uFE0F"),
-        ("c-10", "How many butterflies?", 5, (3, 5), "\U0001F98B"),
+        ("c-1", "How many apples?", "\U0001F34E" * 2, "2", _numbers(2, 3)),
+        ("c-2", "How many stars?", "\u2B50" * 3, "3", _numbers(1, 3)),
+        ("c-3", "How many ducks?", "\U0001F986", "1", _numbers(1, 2)),
+        (
+            "c-4",
+            "Which group has more?",
+            "\U0001F34E" * 3 + GAP + "\U0001F34C" * 2,
+            "Apples",
+            _groups(
+                ("Apples", "Apples", "\U0001F34E"),
+                ("Bananas", "Bananas", "\U0001F34C"),
+            ),
+        ),
+        ("c-5", "How many balloons?", "\U0001F388" * 4, "4", _numbers(3, 4)),
+        (
+            "c-6",
+            "Which group has fewer?",
+            "\U0001F41F" * 3 + GAP + "\U0001F986",
+            "Ducks",
+            _groups(
+                ("Ducks", "Ducks", "\U0001F986"),
+                ("Fish", "Fish", "\U0001F41F"),
+            ),
+        ),
+        ("c-7", "How many cakes?", "\U0001F370" * 2, "2", _numbers(2, 4)),
+        ("c-8", "How many flowers?", "\U0001F338" * 5, "5", _numbers(4, 5)),
+        (
+            "c-9",
+            "Which group has more?",
+            "\u2B50" * 4 + GAP + "\U0001F319" * 2,
+            "Stars",
+            _groups(
+                ("Stars", "Stars", "\u2B50"),
+                ("Moons", "Moons", "\U0001F319"),
+            ),
+        ),
+        ("c-10", "How many cars?", "\U0001F697" * 3, "3", _numbers(3, 5)),
     )
 
     def __init__(self) -> None:
-        self._answers = {iid: ans for iid, _, ans, _, _ in self._ITEMS}
+        self._answers = {iid: answer for iid, _, _, answer, _ in self._ITEMS}
 
     @property
     def item_count(self) -> int:
         return len(self._ITEMS)
 
     def item(self, index: int) -> Item:
-        iid, prompt, count, numerals, glyph = self._ITEMS[index]
+        iid, prompt, visual, _answer, choices = self._ITEMS[index]
+        rotated = list(choices)
+        shift = index % len(rotated)
+        rotated = rotated[shift:] + rotated[:shift]
         return Item(
             item_id=iid,
             prompt=prompt,
-            # the stimulus: exactly the objects that must be counted
-            visual=glyph * count,
-            choices=_num_choices(*numerals),
+            visual=visual,
+            choices=tuple(rotated),
         )
 
     def grade(self, item: Item, answer: str) -> GradeResult:
         expected = self._answers[item.item_id]
-        correct = answer.strip() == str(expected)
+        if expected.isdigit():
+            correct = answer.strip() == expected
+            hint = "Count them again, one at a time."
+        else:
+            correct = answer.strip().lower() == expected.lower()
+            hint = "Look at both groups before you choose."
         return GradeResult(
             correct=correct,
-            hint=None if correct else "Count them again, one at a time.",
+            hint=None if correct else hint,
             points=10 if correct else 0,
         )

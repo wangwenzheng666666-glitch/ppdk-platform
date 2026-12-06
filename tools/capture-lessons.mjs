@@ -101,7 +101,7 @@ async function main() {
   console.log('lessons:', lessons)
 
   const wanted = [
-    ['Count the apples', '13-lesson-counting'],
+    ['Count and compare', '13-lesson-counting'],
     ['First letter', '14-lesson-literacy'],
     ['Find the shape', '15-lesson-shapes'],
     ['What is in the picture?', '18-lesson-picture'],
