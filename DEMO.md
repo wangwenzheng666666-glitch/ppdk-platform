@@ -8,9 +8,22 @@ marker only needs to see each quality attribute actually happen.
 ## Before you record
 
 ```powershell
-.\deploy\reset-demo.ps1          # clean database
+# once per terminal window: Windows blocks unsigned scripts by default
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+.\deploy\reset-demo.ps1          # answers, points and tests back to zero
 .\deploy\run-dev.ps1             # starts API and client
 ```
+
+If you would rather not change the policy, call the script directly:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\reset-demo.ps1
+```
+
+They print the before/after state, so you can see the board is at zero before
+the camera rolls. Nothing needs restarting: the reset goes through the same
+endpoint the dashboard uses, so accounts and the running server survive.
 
 1. Wait for both URLs to print, then open <http://127.0.0.1:5173>.
 2. Close every other browser tab and notification.

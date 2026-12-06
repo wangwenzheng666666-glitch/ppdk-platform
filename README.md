@@ -9,16 +9,26 @@ quality attributes with evidence that can be re-run, not just claimed.
 ## 1. Quick start
 
 ```powershell
-# Windows, from the repository root
+# Windows, from the repository root.
+# Windows blocks unsigned scripts by default; this allows them for this window only.
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
 .\deploy\run-dev.ps1
 ```
 
 Then open <http://127.0.0.1:5173>. The script installs what is missing, starts
-both services and prints the URLs. To get a clean demonstration state:
+both services and prints the URLs.
+
+To get a clean demonstration state — answers, points and tests back to zero,
+accounts kept, no restart needed:
 
 ```powershell
-.\deploy\reset-demo.ps1    # removes the demo database, then restart the backend
+.\deploy\reset-demo.ps1
 ```
+
+It reports what it cleared and prints the board, so you can see it is at zero
+before you start. `.\deploy\reset-demo.ps1 -Hard` deletes the database file
+instead, which does need the backend restarted.
 
 **Demo accounts**
 
