@@ -63,7 +63,7 @@ client never asserts who it is.
 
 ### What it looks like
 
-| Sign in | Count the objects | Find a letter | What is in the picture? |
+| Sign in | Count and compare | Letters and sounds | Look and answer |
 |---|---|---|---|
 | ![sign in](evidence/01-sign-in.png) | ![counting](evidence/13-lesson-counting.png) | ![literacy](evidence/14-lesson-literacy.png) | ![picture](evidence/18-lesson-picture.png) |
 
@@ -85,11 +85,16 @@ the curriculum, rather than as one flat list.
 | Chapter | Activity | Skill | Questions | What the child does |
 |---|---|---|---|---|
 | **1 · Numbers** | Count and compare | numeracy | 10 | counts objects, then says which of two groups has more or fewer |
-| | How many altogether? | numeracy | 8 | counts two groups and picks the total |
-| **2 · Words and sounds** | First letter | literacy | 8 | hears a word, sees its picture, picks the first letter |
-| | What is in the picture? | listening | 8 | hears the question, sees a picture, picks the matching picture |
-| **3 · Shapes** | Find the shape | cognitive | 8 | hears "find the circle" and picks the drawn shape |
-| | Find the same shape | cognitive | 8 | sees a shape and picks its match |
+| | Add and complete | numeracy | 8 | adds two groups, or works out how many more make a total |
+| **2 · Words and sounds** | Letters and sounds | literacy | 8 | names a word's first letter, or finds the picture starting with a letter |
+| | Look and answer | listening | 8 | names the picture, says where it lives, or what we do with it |
+| **3 · Shapes** | Shapes | cognitive | 8 | finds a named shape, counts its sides, or picks it by property |
+| | Match and sort shapes | cognitive | 8 | matches a shape, or spots the one that does not belong |
+
+No single question may dominate an activity: a test fails if more than 60 % of
+an activity's items ask the same thing, and another fails if an activity only
+ever asks one question. That rule was added after the items were reported twice
+for "just swapping the noun".
 
 50 questions across three chapters and six activities. These are **bank A**, and
 every child sees them.

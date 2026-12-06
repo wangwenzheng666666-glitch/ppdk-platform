@@ -1,13 +1,30 @@
-"""Cognitive activity: recognise a shape from a spoken instruction.
+"""Shapes: recognise them by name, by side count and by property.
 
-The answers are drawn as shapes rather than named, because a child who cannot
-read "triangle" can still recognise one.
+The activity used to ask "Find the circle" eight times with a different target.
+Now half of it asks about a property instead — how many sides, which one is
+round, which has no corners — which is what the shape names are for.
 """
 
 from __future__ import annotations
 
 from ...contracts import Choice, GradeResult, Item, Lesson
 from ...registry import register
+
+CIRCLE = "\u25CF"
+SQUARE = "\u25A0"
+TRIANGLE = "\u25B2"
+
+_GLYPH = {"circle": CIRCLE, "square": SQUARE, "triangle": TRIANGLE}
+
+
+def _shapes(*values: str) -> tuple[Choice, ...]:
+    return tuple(
+        Choice(value=s, label=s.capitalize(), glyph=_GLYPH[s]) for s in values
+    )
+
+
+def _numbers(*values: int) -> tuple[Choice, ...]:
+    return tuple(Choice(value=str(v), label=str(v)) for v in values)
 
 
 @register
@@ -17,49 +34,43 @@ class ShapesLesson(Lesson):
     chapter_title = "Shapes"
     chapter_order = 3
     lesson_order = 10
-    title = "Find the shape"
+    title = "Shapes"
     skill = "cognitive"
 
-    # item_id, prompt, correct shape
+    # question_id, prompt, picture shown, answer, choices
     _ITEMS = (
-        ("s-1", "Find the circle", "circle"),
-        ("s-2", "Find the square", "square"),
-        ("s-3", "Find the triangle", "triangle"),
-        ("s-4", "Find the circle", "circle"),
-        ("s-5", "Find the square", "square"),
-        ("s-6", "Find the triangle", "triangle"),
-        ("s-7", "Find the circle", "circle"),
-        ("s-8", "Find the square", "square"),
+        ("s-1", "Find the circle", None, "circle", _shapes("circle", "square", "triangle")),
+        ("s-2", "Find the square", None, "square", _shapes("square", "circle", "triangle")),
+        ("s-3", "How many sides?", TRIANGLE, "3", _numbers(3, 4)),
+        ("s-4", "Find the triangle", None, "triangle", _shapes("triangle", "circle", "square")),
+        ("s-5", "How many sides?", SQUARE, "4", _numbers(3, 4)),
+        ("s-6", "Which shape is round?", None, "circle", _shapes("circle", "square", "triangle")),
+        ("s-7", "Which shape has no corners?", None, "circle", _shapes("circle", "square", "triangle")),
+        ("s-8", "Which shape is like a roof?", None, "triangle", _shapes("triangle", "circle", "square")),
     )
 
-    _ALL = ("circle", "square", "triangle")
-    _GLYPH = {
-        "circle": "\u25CF",
-        "square": "\u25A0",
-        "triangle": "\u25B2",
-    }
-
     def __init__(self) -> None:
-        self._answers = {iid: shape for iid, _, shape in self._ITEMS}
+        self._answers = {qid: answer for qid, _, _, answer, _ in self._ITEMS}
 
     @property
     def item_count(self) -> int:
         return len(self._ITEMS)
 
     def item(self, index: int) -> Item:
-        iid, prompt, _ = self._ITEMS[index]
+        qid, prompt, visual, _answer, choices = self._ITEMS[index]
+        rotated = list(choices)
+        shift = index % len(rotated)
+        rotated = rotated[shift:] + rotated[:shift]
         return Item(
-            item_id=iid,
+            item_id=qid,
             prompt=prompt,
-            choices=tuple(
-                Choice(value=s, label=s.capitalize(), glyph=self._GLYPH[s])
-                for s in self._ALL
-            ),
+            visual=visual,
+            choices=tuple(rotated),
         )
 
     def grade(self, item: Item, answer: str) -> GradeResult:
         expected = self._answers[item.item_id]
-        correct = answer.strip().lower() == expected
+        correct = answer.strip().lower() == expected.lower()
         return GradeResult(
             correct=correct,
             hint=None if correct else "Look at the number of sides.",

@@ -1,14 +1,31 @@
-"""Cognitive activity, second step: find the same shape.
+"""Shapes: match one, or spot the one that does not belong.
 
-The first shapes activity asks the child to follow a spoken name ("find the
-circle"). This one shows a shape and asks for its match, so the child has to
-hold the shape in mind instead of matching a word to a drawing.
+"Matching" and "spotting the odd one out" are the same material used two ways,
+and asking only the first made eight near-identical questions. The odd-one-out
+items show a set in the picture and ask which member of it is different, so the
+child compares before choosing.
 """
 
 from __future__ import annotations
 
 from ...contracts import Choice, GradeResult, Item, Lesson
 from ...registry import register
+
+CIRCLE = "\u25CF"
+SQUARE = "\u25A0"
+TRIANGLE = "\u25B2"
+
+_GLYPH = {"circle": CIRCLE, "square": SQUARE, "triangle": TRIANGLE}
+
+
+def _shapes(*values: str) -> tuple[Choice, ...]:
+    return tuple(
+        Choice(value=s, label=s.capitalize(), glyph=_GLYPH[s]) for s in values
+    )
+
+
+def _set(*values: str) -> str:
+    return " ".join(_GLYPH[v] for v in values)
 
 
 @register
@@ -18,55 +35,53 @@ class ShapeMatchLesson(Lesson):
     chapter_title = "Shapes"
     chapter_order = 3
     lesson_order = 20
-    title = "Find the same shape"
+    title = "Match and sort shapes"
     skill = "cognitive"
 
-    _ALL = ("circle", "square", "triangle")
-    _GLYPH = {
-        "circle": "\u25CF",
-        "square": "\u25A0",
-        "triangle": "\u25B2",
-    }
-
-    # item_id, the shape shown
+    # question_id, prompt, picture shown, answer, choices
     _ITEMS = (
-        ("m-1", "circle"),
-        ("m-2", "square"),
-        ("m-3", "triangle"),
-        ("m-4", "circle"),
-        ("m-5", "square"),
-        ("m-6", "triangle"),
-        ("m-7", "square"),
-        ("m-8", "circle"),
+        ("m-1", "Find the same shape", CIRCLE, "circle",
+         _shapes("circle", "square", "triangle")),
+        ("m-2", "Find the same shape", SQUARE, "square",
+         _shapes("square", "circle", "triangle")),
+        ("m-3", "Which one is different?", _set("circle", "circle", "square"), "square",
+         _shapes("square", "circle", "triangle")),
+        ("m-4", "Find the same shape", TRIANGLE, "triangle",
+         _shapes("triangle", "circle", "square")),
+        ("m-5", "Which one is different?", _set("square", "square", "triangle"), "triangle",
+         _shapes("triangle", "square", "circle")),
+        ("m-6", "Find the same shape", CIRCLE, "circle",
+         _shapes("circle", "triangle", "square")),
+        ("m-7", "Which one is different?", _set("triangle", "triangle", "circle"), "circle",
+         _shapes("circle", "triangle", "square")),
+        ("m-8", "Which one is different?", _set("circle", "square", "square"), "circle",
+         _shapes("circle", "square", "triangle")),
     )
 
     def __init__(self) -> None:
-        self._answers = {iid: shape for iid, shape in self._ITEMS}
+        self._answers = {qid: answer for qid, _, _, answer, _ in self._ITEMS}
 
     @property
     def item_count(self) -> int:
         return len(self._ITEMS)
 
     def item(self, index: int) -> Item:
-        iid, shown = self._ITEMS[index]
-        # rotate the option order so the answer is not always first
-        shift = index % len(self._ALL)
-        order = self._ALL[shift:] + self._ALL[:shift]
+        qid, prompt, visual, _answer, choices = self._ITEMS[index]
+        rotated = list(choices)
+        shift = index % len(rotated)
+        rotated = rotated[shift:] + rotated[:shift]
         return Item(
-            item_id=iid,
-            prompt="Find the same shape",
-            visual=self._GLYPH[shown],
-            choices=tuple(
-                Choice(value=s, label=s.capitalize(), glyph=self._GLYPH[s])
-                for s in order
-            ),
+            item_id=qid,
+            prompt=prompt,
+            visual=visual,
+            choices=tuple(rotated),
         )
 
     def grade(self, item: Item, answer: str) -> GradeResult:
         expected = self._answers[item.item_id]
-        correct = answer.strip().lower() == expected
+        correct = answer.strip().lower() == expected.lower()
         return GradeResult(
             correct=correct,
-            hint=None if correct else "Look carefully at the shape at the top.",
+            hint=None if correct else "Look at every shape before you choose.",
             points=10 if correct else 0,
         )

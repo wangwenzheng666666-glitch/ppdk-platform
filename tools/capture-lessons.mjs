@@ -102,9 +102,10 @@ async function main() {
 
   const wanted = [
     ['Count and compare', '13-lesson-counting'],
-    ['First letter', '14-lesson-literacy'],
-    ['Find the shape', '15-lesson-shapes'],
-    ['What is in the picture?', '18-lesson-picture'],
+    ['Letters and sounds', '14-lesson-literacy'],
+    ['Shapes', '15-lesson-shapes'],
+    ['Look and answer', '18-lesson-picture'],
+    ['Match and sort shapes', '25-lesson-shape-match'],
     ['Week 1 check', '23-test-item'],
   ]
 

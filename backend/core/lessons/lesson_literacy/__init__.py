@@ -1,13 +1,26 @@
-"""Literacy activity: hear the word, pick the letter it starts with.
+"""Literacy activity: hear or see a word, and work with its first letter.
 
-The word is also shown as a picture, so the item is answerable without
-reading: the child hears "Ball", sees a ball, and picks B.
+Two directions alternate, because they are different skills: hearing a word and
+naming its first letter, and hearing a letter and finding the picture that starts
+with it. The second is the harder one, which is why it comes after the first.
 """
 
 from __future__ import annotations
 
 from ...contracts import Choice, GradeResult, Item, Lesson
 from ...registry import register
+
+
+def _letters(*values: str) -> tuple[Choice, ...]:
+    # the letter shape *is* the answer, so it is drawn large, not repeated
+    return tuple(Choice(value=v, label=v) for v in values)
+
+
+def _pictures(*options: tuple[str, str, str]) -> tuple[Choice, ...]:
+    return tuple(
+        Choice(value=value, label=label, glyph=glyph)
+        for value, label, glyph in options
+    )
 
 
 @register
@@ -17,46 +30,93 @@ class LiteracyLesson(Lesson):
     chapter_title = "Words and sounds"
     chapter_order = 2
     lesson_order = 10
-    title = "First letter"
+    title = "Letters and sounds"
     skill = "literacy"
 
-    # item_id, spoken word, correct letter, distractor letter, picture
+    # question_id, prompt, visual, answer, choices
     _ITEMS = (
-        ("l-1", "Ball", "B", "D", "\u26BD"),
-        ("l-2", "Cat", "C", "T", "\U0001F431"),
-        ("l-3", "Sun", "S", "N", "\u2600\uFE0F"),
-        ("l-4", "Moon", "M", "W", "\U0001F319"),
-        ("l-5", "Fish", "F", "S", "\U0001F41F"),
-        ("l-6", "Dog", "D", "G", "\U0001F436"),
-        ("l-7", "Tree", "T", "R", "\U0001F333"),
-        ("l-8", "House", "H", "N", "\U0001F3E0"),
+        (
+            "l-1", "Which letter does “Ball” start with?",
+            "\u26BD", "B", _letters("B", "D"),
+        ),
+        (
+            "l-2", "Which letter does “Cat” start with?",
+            "\U0001F431", "C", _letters("C", "T"),
+        ),
+        (
+            "l-3", "Which one starts with B?",
+            None, "Ball",
+            _pictures(
+                ("Ball", "Ball", "\u26BD"),
+                ("Cat", "Cat", "\U0001F431"),
+                ("Sun", "Sun", "\u2600"),
+            ),
+        ),
+        (
+            "l-4", "Which one starts with S?",
+            None, "Sun",
+            _pictures(
+                ("Sun", "Sun", "\u2600"),
+                ("Moon", "Moon", "\U0001F319"),
+                ("Dog", "Dog", "\U0001F436"),
+            ),
+        ),
+        (
+            "l-5", "Which letter does “Sun” start with?",
+            "\u2600", "S", _letters("S", "N"),
+        ),
+        (
+            "l-6", "Which one starts with M?",
+            None, "Moon",
+            _pictures(
+                ("Moon", "Moon", "\U0001F319"),
+                ("Fish", "Fish", "\U0001F41F"),
+                ("Tree", "Tree", "\U0001F333"),
+            ),
+        ),
+        (
+            "l-7", "Which letter does “Dog” start with?",
+            "\U0001F436", "D", _letters("D", "G"),
+        ),
+        (
+            "l-8", "Which one starts with T?",
+            None, "Tree",
+            _pictures(
+                ("Tree", "Tree", "\U0001F333"),
+                ("Fish", "Fish", "\U0001F41F"),
+                ("House", "House", "\U0001F3E0"),
+            ),
+        ),
     )
 
     def __init__(self) -> None:
-        self._answers = {iid: letter for iid, _, letter, _, _ in self._ITEMS}
+        self._answers = {qid: answer for qid, _, _, answer, _ in self._ITEMS}
 
     @property
     def item_count(self) -> int:
         return len(self._ITEMS)
 
     def item(self, index: int) -> Item:
-        iid, word, correct, other, glyph = self._ITEMS[index]
-        # letters are ordered so the correct one is not always first
-        pair = sorted((correct, other)) if index % 2 == 0 else sorted((other, correct))
+        qid, prompt, visual, _answer, choices = self._ITEMS[index]
+        rotated = list(choices)
+        shift = index % len(rotated)
+        rotated = rotated[shift:] + rotated[:shift]
         return Item(
-            item_id=iid,
-            prompt=f"Which letter does \u201c{word}\u201d start with?",
-            visual=glyph,
-            # the letter shape *is* the answer, so it is drawn large rather than
-            # repeated as both a glyph and a label
-            choices=tuple(Choice(value=c, label=c) for c in pair),
+            item_id=qid,
+            prompt=prompt,
+            visual=visual,
+            choices=tuple(rotated),
         )
 
     def grade(self, item: Item, answer: str) -> GradeResult:
         expected = self._answers[item.item_id]
-        correct = answer.strip().upper() == expected
+        correct = answer.strip().lower() == expected.lower()
+        if len(expected) == 1:
+            hint = f"Listen again. It starts with {expected}."
+        else:
+            hint = f"Listen again. {expected} starts with {expected[0]}."
         return GradeResult(
             correct=correct,
-            hint=None if correct else f"Listen again. It starts with {expected}.",
+            hint=None if correct else hint,
             points=10 if correct else 0,
         )

@@ -266,3 +266,26 @@ def test_a_lesson_reports_its_chapter(client, child):
 
     item = client.get("/api/lessons/literacy/items/0", headers=child).json()
     assert item["chapter_title"] == literacy["chapter_title"]
+def test_no_activity_is_one_question_repeated(client, child):
+    """Reported twice from use: the items only swapped the object.
+
+    Eight copies of "How many altogether?" is a drill with one instruction. An
+    activity may repeat a stem, but not for most of its items, and it must ask at
+    least two different things.
+    """
+    lessons = client.get("/api/lessons", headers=child).json()
+    for lesson in lessons:
+        stems = [
+            client.get(
+                f"/api/lessons/{lesson['lesson_id']}/items/{i}", headers=child
+            ).json()["prompt"]
+            for i in range(lesson["item_count"])
+        ]
+        distinct = len(set(stems))
+        most_common = max(stems.count(s) for s in set(stems))
+        share = most_common / len(stems)
+        assert distinct >= 2, f"{lesson['lesson_id']} asks only one question"
+        assert share <= 0.6, (
+            f"{lesson['lesson_id']}: {most_common} of {len(stems)} items ask the "
+            f"same thing ({share:.0%})"
+        )
