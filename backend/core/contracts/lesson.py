@@ -23,13 +23,15 @@ class Choice:
     ``glyph`` is the picture on the button. Our learners cannot read, so a
     choice that is only a word is not answerable; the glyph is what makes the
     button meaningful.
+
+    There is deliberately no ``audio`` or ``image`` field: the question is
+    spoken by the browser's speech synthesiser, and a field that pointed at an
+    audio file that does not exist would be a promise the prototype cannot keep.
     """
 
     value: str
     label: str
     glyph: str | None = None
-    audio: str | None = None
-    image: str | None = None
 
 
 @dataclass(frozen=True)
@@ -43,7 +45,6 @@ class Item:
 
     item_id: str
     prompt: str
-    audio: str | None = None
     visual: str | None = None
     choices: Sequence[Choice] = field(default_factory=tuple)
 

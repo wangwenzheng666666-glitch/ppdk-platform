@@ -51,7 +51,6 @@ class ShapesLesson(Lesson):
         return Item(
             item_id=iid,
             prompt=prompt,
-            audio=f"{self.lesson_id}/{iid}.mp3",
             choices=tuple(
                 Choice(value=s, label=s.capitalize(), glyph=self._GLYPH[s])
                 for s in self._ALL

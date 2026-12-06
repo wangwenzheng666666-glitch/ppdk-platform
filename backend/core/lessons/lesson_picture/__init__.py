@@ -131,7 +131,6 @@ class PictureLesson(Lesson):
         return Item(
             item_id=iid,
             prompt=prompt,
-            audio=f"{self.lesson_id}/{iid}.mp3",
             visual=glyph,
             choices=tuple(
                 Choice(value=k, label=options[k][0], glyph=options[k][1])

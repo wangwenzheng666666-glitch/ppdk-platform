@@ -311,7 +311,7 @@ to check that claim quickly.
 |---|---|---|---|
 | Login with avatar | ✅ | `api/login.py` `POST /login/child` | `test_auth.py` |
 | Login with account & password | ✅ | `api/login.py` `POST /login/teacher` | `test_auth.py` |
-| **Assign & track task** | ✅ | `dashboard_service.assign` / `assignments_for_child`; `POST /dashboard/assignments`; teacher **SET A TASK** form; child **YOUR TASKS** list | `test_dashboard.py` |
+| **Assign & track task** | ✅ | a teacher picks questions from bank B and sends a **test** to one or more children: `test_service.create`, `POST /dashboard/tests`, the **Tests** tab; the child sees it as "From your teacher" | `test_dashboard.py` |
 | Complete task | ✅ | `api/attempts.py` + `attempt_service` | `test_api.py` |
 | View progress | ✅ | `progress_service.summary/overall`; progress dots for the child, completion bars for the teacher | `test_dashboard.py` |
 | **Manage reward** | ✅ | `dashboard_service.award_bonus` / `reward_history`; teacher **GIVE A REWARD** form | `test_dashboard.py` |
@@ -320,7 +320,15 @@ to check that claim quickly.
 | **View progress (child)** | ✅ | `GET /api/me` + the **My progress** screen | `test_dashboard.py` |
 
 The database stores what Table 2 says it must: accounts, activities, **task
-assignments**, latest final results, successful progress and rewards.
+assignments** (`tests` + `test_questions` + `test_assignments`), latest final
+results, successful progress and rewards.
+
+> **A1 calls this "assign and track tasks"; the prototype calls it a test.** The
+> model is narrower than A1 implied: a teacher does not assign a whole activity,
+> because the curriculum is already available to every child, and does not write
+> questions, because both banks ship with the product. What a teacher assigns is
+> a selection from bank B. This is a deliberate refinement, not a gap, and it is
+> the one place where the vocabulary differs between the two reports.
 
 ### Where the implementation refines Figure 5
 
@@ -330,7 +338,9 @@ Figure 5 draws `core/` with only `contracts` and `lessons`. The code also has:
 |---|---|
 | `core/registry/` | A1's own Figure 5 note says *"registration or configuration may still need updating when a new activity is added"* — this is that registration, kept inside `core` so no outer layer is involved |
 | `core/pipeline/` | the grading step, split out of `contracts` so the pure rule can be tested without a lesson instance |
-| `repositories/session_repo.py`, `assignment_repo.py`, `reward_event_repo.py` | sessions, assignments and reward adjustments are persistence concerns; the layered dependency rule is unchanged |
+| `core/lessons/lesson_bank/` | the second bank is an activity like any other, but flagged hidden so it never becomes a chapter |
+| `repositories/session_repo.py`, `test_repo.py`, `reward_event_repo.py` | sessions, sent tests and reward adjustments are persistence concerns; the layered dependency rule is unchanged |
+| `services/lesson_service.py` | one place that turns a `lesson_id` into a lesson, because a sent test is resolved from the database rather than the registry |
 
 Two deliberate, documented gaps remain: the teacher dashboard is read-only for
 *editing* an activity's content, and there is no password reset or account

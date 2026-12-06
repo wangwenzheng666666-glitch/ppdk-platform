@@ -132,6 +132,20 @@ export class ApiClient {
   }
 
   // ------------------------------------------------------------- reading
+  /**
+   * End the session on the server as well as in the browser.
+   *
+   * Best effort: if the network is down the local session is still cleared, and
+   * the server row is simply left to expire. Never throws.
+   */
+  async signOut(): Promise<void> {
+    try {
+      await this.request<void>('/api/login/sign-out', { method: 'POST' })
+    } catch {
+      /* the caller clears the local session regardless */
+    }
+  }
+
   listLessons(): Promise<LessonSummary[]> {
     return this.request<LessonSummary[]>('/api/lessons')
   }

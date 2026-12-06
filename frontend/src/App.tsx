@@ -50,10 +50,13 @@ export default function App() {
   }, [])
 
   const signOut = useCallback(() => {
+    // revoke on the server first, so the token cannot be replayed afterwards;
+    // the local session is dropped whether or not that call gets through
+    void client.signOut()
     saveSession(null)
     setSession(null)
     setRoute({ name: 'home' })
-  }, [])
+  }, [client])
 
   // a rejected token means the stored session is no longer usable
   useEffect(() => {

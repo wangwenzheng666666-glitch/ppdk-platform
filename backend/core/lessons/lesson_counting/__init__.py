@@ -51,7 +51,6 @@ class CountingLesson(Lesson):
         return Item(
             item_id=iid,
             prompt=prompt,
-            audio=f"{self.lesson_id}/{iid}.mp3",
             # the stimulus: exactly the objects that must be counted
             visual=glyph * count,
             choices=_num_choices(*numerals),

@@ -122,3 +122,22 @@ def test_tokens_are_independent(client):
     assert client.get("/api/lessons", headers={"Authorization": f"Bearer {a}"}).status_code == 200
     assert client.get("/api/lessons", headers={"Authorization": f"Bearer {b}"}).status_code == 200
 
+
+def test_signing_out_revokes_the_token_on_the_server(client):
+    """Clearing the browser's copy is not enough: the session must die too."""
+    body = client.post(
+        "/api/login/teacher",
+        json={"username": DEMO_TEACHER, "password": DEMO_PASSWORD},
+    ).json()
+    headers = {"Authorization": f"Bearer {body['token']}"}
+
+    assert client.get("/api/dashboard/children", headers=headers).status_code == 200
+
+    assert client.post("/api/login/sign-out", headers=headers).status_code == 204
+
+    # the same token no longer opens anything
+    assert client.get("/api/dashboard/children", headers=headers).status_code == 401
+
+
+def test_signing_out_without_a_token_is_harmless(client):
+    assert client.post("/api/login/sign-out").status_code == 204

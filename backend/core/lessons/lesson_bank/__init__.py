@@ -264,7 +264,6 @@ class BankLesson(Lesson):
         return Item(
             item_id=entry["question_id"],
             prompt=entry["prompt"],
-            audio=f"{self.lesson_id}/{entry['question_id']}.mp3",
             visual=entry["visual"],
             choices=tuple(choices),
         )

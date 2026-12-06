@@ -55,7 +55,6 @@ class ShapeMatchLesson(Lesson):
         return Item(
             item_id=iid,
             prompt="Find the same shape",
-            audio=f"{self.lesson_id}/{iid}.mp3",
             visual=self._GLYPH[shown],
             choices=tuple(
                 Choice(value=s, label=s.capitalize(), glyph=self._GLYPH[s])

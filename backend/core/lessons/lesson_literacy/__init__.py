@@ -46,7 +46,6 @@ class LiteracyLesson(Lesson):
         return Item(
             item_id=iid,
             prompt=f"Which letter does \u201c{word}\u201d start with?",
-            audio=f"{self.lesson_id}/{iid}.mp3",
             visual=glyph,
             # the letter shape *is* the answer, so it is drawn large rather than
             # repeated as both a glyph and a label

@@ -114,7 +114,6 @@ def get_item(lesson_id: str, index: int, user: User = Depends(current_user)) -> 
         "item_count": lesson.item_count,
         "item_id": item.item_id,
         "prompt": item.prompt,
-        "audio": item.audio,
         # the stimulus the question is about: things to count, a picture, etc.
         "visual": item.visual,
         "choices": [
@@ -122,8 +121,6 @@ def get_item(lesson_id: str, index: int, user: User = Depends(current_user)) -> 
                 "value": c.value,
                 "label": c.label,
                 "glyph": c.glyph,
-                "audio": c.audio,
-                "image": c.image,
             }
             for c in item.choices
         ],

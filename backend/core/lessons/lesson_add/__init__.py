@@ -49,7 +49,6 @@ class AddLesson(Lesson):
         return Item(
             item_id=iid,
             prompt=prompt,
-            audio=f"{self.lesson_id}/{iid}.mp3",
             visual=f"{glyph * left}{GAP}{glyph * right}",
             choices=tuple(Choice(value=str(v), label=str(v)) for v in pair),
         )
