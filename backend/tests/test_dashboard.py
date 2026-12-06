@@ -355,3 +355,45 @@ def test_a_child_cannot_clear_data(client, child):
         json={"child_id": CHILD_1, "confirm": True},
     )
     assert r.status_code == 403
+
+def test_a_child_cannot_open_a_bank_question_directly(client, child):
+    """Found by sweeping the API: the bank was hidden from the lists but the
+    item endpoint still answered, and answering it paid points."""
+    assert client.get("/api/lessons/bank/items/0", headers=child).status_code == 404
+
+
+def test_a_child_cannot_earn_points_from_the_bank(client, child):
+    before = client.get("/api/dashboard/me", headers=child).json()["points"]
+    r = client.post(
+        "/api/attempts", headers=child,
+        json={"lesson_id": "bank", "item_id": "b-1", "answer": "5"},
+    )
+    assert r.status_code == 404
+    after = client.get("/api/dashboard/me", headers=child).json()["points"]
+    assert after == before, "a question nobody sent must not pay points"
+def test_a_test_cannot_be_sent_to_a_child_who_does_not_exist(client, teacher):
+    """Found by probing: a ghost recipient was accepted and stored."""
+    r = _make_test(client, teacher, child_ids=["child-999"])
+    assert r.status_code == 404
+    assert client.get("/api/dashboard/tests", headers=teacher).json() == []
+
+
+def test_the_same_question_does_not_pay_twice_across_tests(client, teacher, child):
+    """A teacher reusing a question must not hand out the reward twice."""
+    created_a = _make_test(client, teacher, question_ids=["b-2"], title="A").json()
+    lesson_a = f"test-{created_a['test_id']}"
+    item = client.get(f"/api/lessons/{lesson_a}/items/0", headers=child).json()
+    right = _correct_for(item)
+
+    r1 = _answer(client, child, lesson_a, item["item_id"], right)
+    assert r1.json()["points_awarded"] == 10
+
+    created_b = _make_test(client, teacher, question_ids=["b-2"], title="B").json()
+    lesson_b = f"test-{created_b['test_id']}"
+    r2 = client.post(
+        "/api/attempts", headers=child,
+        json={"lesson_id": lesson_b, "item_id": item["item_id"], "answer": right},
+    )
+    assert r2.status_code == 200
+    assert r2.json()["correct"] is True, "the answer is still right"
+    assert r2.json()["points_awarded"] == 0, "but it must not pay twice"

@@ -69,11 +69,6 @@ def sign_out(authorization: str | None = Header(default=None)) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.get("/whoami")
-def whoami(user: User = Depends(current_user)) -> dict:
-    return {"user_id": user.user_id, "name": user.name, "role": user.role}
-
-
 def _payload(user: User, token: str) -> dict:
     return {
         "token": token,

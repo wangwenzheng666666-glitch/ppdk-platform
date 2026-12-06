@@ -19,6 +19,12 @@ class LessonNotVisible(LookupError):
 def resolve(lesson_id: str, user_id: str | None = None) -> Lesson | None:
     registered = registry.get(lesson_id)
     if registered is not None:
+        # A hidden lesson (the question bank) is not an activity anyone may
+        # open. Its questions reach a child only through a test, which is
+        # resolved below. Without this line a child could read, and be paid
+        # for, questions that were never sent to them.
+        if getattr(registered, "hidden", False):
+            return None
         return registered
     try:
         return test_service.lesson_for(lesson_id, user_id)

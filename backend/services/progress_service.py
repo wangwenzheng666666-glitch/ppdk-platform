@@ -27,6 +27,20 @@ def for_child(child_id: str) -> list[ProgressEntry]:
     return progress_repo.list_for_child(child_id)
 
 
+def solved_elsewhere(child_id: str, item_id: str, lesson_id: str) -> bool:
+    """Has this child already solved this question under a different lesson?
+
+    The same bank question can appear in more than one test. Completion stays
+    per test — a test is finished when its own questions are done — but points
+    are paid once per question, otherwise a teacher who reuses a question by
+    accident hands out the reward twice.
+    """
+    return any(
+        entry.solved and entry.item_id == item_id and entry.lesson_id != lesson_id
+        for entry in for_child(child_id)
+    )
+
+
 def summary(child_id: str) -> dict[str, dict[str, int]]:
     """Per-lesson completion against the activity's real size.
 

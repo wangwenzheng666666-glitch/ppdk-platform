@@ -78,9 +78,13 @@ def evaluate(child_id: str, lesson_id: str, item_id: str, answer: str) -> Attemp
     result = lesson.grade(item, answer)
     progress_service.record(child_id, lesson_id, item_id, answer, result.correct)
 
-    # pay only on the transition unsolved -> solved
+    # pay only on the transition unsolved -> solved, and only once for a bank
+    # question even if a teacher put it into two different tests
     total_before = reward_service.total(child_id)
-    if result.correct:
+    pays = result.correct and not progress_service.solved_elsewhere(
+        child_id, item_id, lesson_id
+    )
+    if pays:
         total_after = reward_service.award(child_id, result.points).points
     else:
         total_after = total_before

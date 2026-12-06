@@ -34,20 +34,6 @@ def me(user: User = Depends(current_user)) -> dict:
     }
 
 
-@router.get("/lessons")
-def lesson_catalogue(user: User = Depends(require_teacher)) -> list[dict]:
-    return [
-        {
-            "lesson_id": lesson.lesson_id,
-            "title": lesson.title,
-            "skill": lesson.skill,
-            "item_count": lesson.item_count,
-        }
-        for lesson in registry.all_lessons()
-        if not getattr(lesson, "hidden", False)
-    ]
-
-
 # --------------------------------------------------------------- the bank
 @router.get("/bank")
 def bank(user: User = Depends(require_teacher)) -> list[dict]:
@@ -76,6 +62,10 @@ def create_test(body: TestIn, user: User = Depends(require_teacher)) -> dict:
     try:
         return test_service.create(
             body.title, body.question_ids, body.child_ids, user.user_id
+        )
+    except test_service.UnknownChild as exc:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, f"unknown child {str(exc)!r}"
         )
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc))

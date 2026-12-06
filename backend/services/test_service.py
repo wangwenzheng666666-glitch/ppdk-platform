@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from ..core import registry
 from ..core.contracts import GradeResult, Item, Lesson
-from ..repositories import test_repo
+from ..repositories import test_repo, user_repo
 
 
 class UnknownTest(LookupError):
@@ -24,6 +24,10 @@ class UnknownTest(LookupError):
 
 class NotAssigned(LookupError):
     """The child tried to open a test that is not theirs."""
+
+
+class UnknownChild(LookupError):
+    """A recipient that is not a child account."""
 
 
 def bank() -> Lesson:
@@ -52,6 +56,14 @@ def create(title: str, question_ids: list[str], child_ids: list[str],
         raise ValueError("a test needs at least one question from the bank")
     if len(chosen) != len(set(chosen)):
         raise ValueError("the same question cannot appear twice in one test")
+
+    # every recipient must be a real child account, otherwise the dashboard
+    # ends up listing "held by child-999" for somebody who does not exist
+    for child_id in child_ids:
+        child = user_repo.get(child_id)
+        if child is None or child.role != "child":
+            raise UnknownChild(child_id)
+
     # keep the bank's own order, so a test reads in a predictable sequence
     chosen_set = set(chosen)
     ordered = [q for q in available if q in chosen_set]
