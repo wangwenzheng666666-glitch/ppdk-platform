@@ -8,6 +8,11 @@ quality attributes with evidence that can be re-run, not just claimed.
 
 ## 1. Quick start
 
+You need **Python 3.11 or newer** and **Node.js 18 or newer**. The script below
+finds a Python that is installed but not on PATH, creates a project virtual
+environment (`.venv`) and installs everything into it, so nothing global is
+touched.
+
 ```powershell
 # Windows, from the repository root.
 # Windows blocks unsigned scripts by default; this allows them for this window only.
