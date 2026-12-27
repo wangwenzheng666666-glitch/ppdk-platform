@@ -1,6 +1,6 @@
 """Numeracy: combine two groups, or work out how many more are needed.
 
-Both are addition, asked two ways. Eight copies of "How many altogether?" was a
+Both are addition, asked two ways. Eight copies of "How many altogether in the picture?" was a
 drill with one instruction; the second half asks the child to count what is
 missing to reach a total, which needs the same idea used backwards.
 """
@@ -29,17 +29,17 @@ class AddLesson(Lesson):
 
     # question_id, prompt, picture, answer, choices
     _ITEMS = (
-        ("a-1", "How many altogether?", "\U0001F34E" * 2 + GAP + "\U0001F34E", "3",
+        ("a-1", "How many altogether in the picture?", "\U0001F34E" * 2 + GAP + "\U0001F34E", "3",
          _numbers(3, 4)),
-        ("a-2", "How many altogether?", "\u2B50" + GAP + "\u2B50" * 2, "3",
+        ("a-2", "How many altogether in the picture?", "\u2B50" + GAP + "\u2B50" * 2, "3",
          _numbers(2, 3)),
         ("a-3", "How many more to make 4?", "\U0001F34E" * 2, "2", _numbers(2, 3)),
-        ("a-4", "How many altogether?", "\U0001F388" * 2 + GAP + "\U0001F388" * 2, "4",
+        ("a-4", "How many altogether in the picture?", "\U0001F388" * 2 + GAP + "\U0001F388" * 2, "4",
          _numbers(3, 4)),
         ("a-5", "How many more to make 4?", "\U0001F986", "3", _numbers(2, 3)),
         ("a-6", "How many more to make 5?", "\U0001F986" * 2, "3", _numbers(3, 4)),
         ("a-7", "How many more to make 5?", "\U0001F41F" * 2, "3", _numbers(3, 4)),
-        ("a-8", "How many altogether?", "\U0001F338" * 2 + GAP + "\U0001F338" * 3, "5",
+        ("a-8", "How many altogether in the picture?", "\U0001F338" * 2 + GAP + "\U0001F338" * 3, "5",
          _numbers(4, 5)),
     )
 

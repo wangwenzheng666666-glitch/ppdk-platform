@@ -40,9 +40,9 @@ class CountingLesson(Lesson):
 
     # item_id, prompt, visual, answer, choices
     _ITEMS = (
-        ("c-1", "How many apples?", "\U0001F34E" * 2, "2", _numbers(2, 3)),
-        ("c-2", "How many stars?", "\u2B50" * 3, "3", _numbers(1, 3)),
-        ("c-3", "How many ducks?", "\U0001F986", "1", _numbers(1, 2)),
+        ("c-1", "How many apples in the picture?", "\U0001F34E" * 2, "2", _numbers(2, 3)),
+        ("c-2", "How many stars in the picture?", "\u2B50" * 3, "3", _numbers(1, 3)),
+        ("c-3", "How many ducks in the picture?", "\U0001F986", "1", _numbers(1, 2)),
         (
             "c-4",
             "Which group has more?",
@@ -53,7 +53,7 @@ class CountingLesson(Lesson):
                 ("Bananas", "Bananas", "\U0001F34C"),
             ),
         ),
-        ("c-5", "How many balloons?", "\U0001F388" * 4, "4", _numbers(3, 4)),
+        ("c-5", "How many balloons in the picture?", "\U0001F388" * 4, "4", _numbers(3, 4)),
         (
             "c-6",
             "Which group has fewer?",
@@ -64,8 +64,8 @@ class CountingLesson(Lesson):
                 ("Fish", "Fish", "\U0001F41F"),
             ),
         ),
-        ("c-7", "How many cakes?", "\U0001F370" * 2, "2", _numbers(2, 4)),
-        ("c-8", "How many flowers?", "\U0001F338" * 5, "5", _numbers(4, 5)),
+        ("c-7", "How many cakes in the picture?", "\U0001F370" * 2, "2", _numbers(2, 4)),
+        ("c-8", "How many flowers in the picture?", "\U0001F338" * 5, "5", _numbers(4, 5)),
         (
             "c-9",
             "Which group has more?",
@@ -76,7 +76,7 @@ class CountingLesson(Lesson):
                 ("Moons", "Moons", "\U0001F319"),
             ),
         ),
-        ("c-10", "How many cars?", "\U0001F697" * 3, "3", _numbers(3, 5)),
+        ("c-10", "How many cars in the picture?", "\U0001F697" * 3, "3", _numbers(3, 5)),
     )
 
     def __init__(self) -> None:

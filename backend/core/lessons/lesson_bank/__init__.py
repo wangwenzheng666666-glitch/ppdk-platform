@@ -47,15 +47,15 @@ class BankLesson(Lesson):
     _ITEMS = (
         # ---- counting: how many ---------------------------------------
         (
-            "b-1", "counting", "How many cups?",
+            "b-1", "counting", "How many cups in the picture?",
             "\u2615" * 5, "5", _numbers(4, 5),
         ),
         (
-            "b-2", "counting", "How many chairs?",
+            "b-2", "counting", "How many chairs in the picture?",
             "\U0001FA91" * 6, "6", _numbers(5, 6),
         ),
         (
-            "b-3", "counting", "How many keys?",
+            "b-3", "counting", "How many keys in the picture?",
             "\U0001F511" * 7, "7", _numbers(6, 7),
         ),
         # ---- comparing: more and fewer --------------------------------
@@ -203,11 +203,11 @@ class BankLesson(Lesson):
         ),
         # ---- shape properties -----------------------------------------
         (
-            "b-19", "shapes", "How many sides?",
+            "b-19", "shapes", "How many sides in the picture?",
             "\u25B2", "3", _numbers(3, 4),
         ),
         (
-            "b-20", "shapes", "How many sides?",
+            "b-20", "shapes", "How many sides in the picture?",
             "\u25A0", "4", _numbers(3, 4),
         ),
         (
@@ -304,7 +304,7 @@ class BankLesson(Lesson):
     def catalogue(self) -> list[dict]:
         """Every question, for the teacher's picker.
 
-        The picture is included: a teacher choosing between "How many cups?" and
+        The picture is included: a teacher choosing between "How many cups in the picture?" and
         "Which group has more?" should see what the child will see, and should be
         able to tell the questions apart by shape as well as by wording.
         """
