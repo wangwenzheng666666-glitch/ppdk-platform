@@ -174,7 +174,7 @@ def report(child_id: str) -> dict:
                 "lesson_id": e.lesson_id,
                 "item_id": e.item_id,
                 # a teacher reads "How many apples?", not "c-1"
-                "prompt": prompts.get((e.lesson_id, e.item_id), e.item_id),
+                "prompt": _prompt_for(e.lesson_id, e.item_id, prompts),
                 "attempts": e.attempts,
                 "solved": e.solved,
                 "final_answer": e.final_answer,
@@ -184,6 +184,27 @@ def report(child_id: str) -> dict:
         ],
         "reward_history": reward_history(child_id),
     }
+
+
+def _prompt_for(
+    lesson_id: str, item_id: str, index: dict[tuple[str, str], str]
+) -> str:
+    """The question a teacher would recognise, or the id as a last resort.
+
+    A sent test is not in the registry — it is assembled from the bank at run
+    time — so its questions were missing from the index and the record showed
+    "b-2" where the teacher should read "How many chairs can you see in the
+    picture?".
+    """
+    prompt = index.get((lesson_id, item_id))
+    if prompt:
+        return prompt
+    bank = registry.get("bank")
+    if bank is not None and lesson_id.startswith("test-"):
+        item = bank.by_id(item_id)
+        if item is not None:
+            return item.prompt
+    return item_id
 
 
 def _prompt_index() -> dict[tuple[str, str], str]:

@@ -413,3 +413,23 @@ def test_the_same_question_does_not_pay_twice_across_tests(client, teacher, chil
     assert r2.status_code == 200
     assert r2.json()["correct"] is True, "the answer is still right"
     assert r2.json()["points_awarded"] == 0, "but it must not pay twice"
+def test_a_test_answer_shows_its_question_not_its_id(client, teacher, child):
+    """Found by probing: the record read 'b-2' where the teacher expects the
+    question, because a sent test is not in the registry."""
+    created = _make_test(client, teacher, question_ids=["b-2"], title="Record check").json()
+    lesson = "test-" + created["test_id"]
+    item = client.get(f"/api/lessons/{lesson}/items/0", headers=child).json()
+    right = _correct_for(item)
+    client.post(
+        "/api/attempts", headers=child,
+        json={"lesson_id": lesson, "item_id": item["item_id"], "answer": right},
+    )
+
+    report = client.get(
+        "/api/dashboard/children/child-1/report", headers=teacher
+    ).json()
+    entry = next(
+        e for e in report["recent_items"] if e["lesson_id"] == lesson
+    )
+    assert entry["prompt"] != item["item_id"], "the record still shows the raw id"
+    assert "chairs" in entry["prompt"].lower()

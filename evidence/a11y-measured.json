@@ -68,7 +68,7 @@
       "w": 1280,
       "h": 900
     },
-    "buttonCount": 7,
+    "buttonCount": 9,
     "buttons": [
       {
         "label": "Sign out",
@@ -83,33 +83,45 @@
         "visible": true
       },
       {
-        "label": "◀",
-        "w": 112,
+        "label": "⭐ My progress",
+        "w": 206,
         "h": 112,
         "visible": true
       },
       {
-        "label": "🔊",
-        "w": 112,
-        "h": 112,
-        "visible": true
-      },
-      {
-        "label": "← Back",
-        "w": 118,
-        "h": 112,
-        "visible": true
-      },
-      {
-        "label": "2",
+        "label": "numeracyCount and compare10",
         "w": 586,
-        "h": 168,
+        "h": 190,
         "visible": true
       },
       {
-        "label": "3",
+        "label": "numeracyAdd and complete8",
         "w": 586,
-        "h": 168,
+        "h": 190,
+        "visible": true
+      },
+      {
+        "label": "literacyLetters and sounds8",
+        "w": 586,
+        "h": 190,
+        "visible": true
+      },
+      {
+        "label": "listeningLook and answer8",
+        "w": 586,
+        "h": 190,
+        "visible": true
+      },
+      {
+        "label": "cognitiveShapes8",
+        "w": 586,
+        "h": 190,
+        "visible": true
+      },
+      {
+        "label": "cognitiveMatch and sort shap",
+        "w": 586,
+        "h": 190,
         "visible": true
       }
     ],
@@ -121,9 +133,69 @@
         "size": 16
       },
       {
-        "what": "prompt",
+        "what": "title",
         "ratio": 17.55,
-        "size": 46
+        "size": 40
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
       }
     ]
   },
@@ -132,7 +204,7 @@
       "w": 1280,
       "h": 900
     },
-    "buttonCount": 8,
+    "buttonCount": 9,
     "buttons": [
       {
         "label": "Sign out",
@@ -147,39 +219,45 @@
         "visible": true
       },
       {
-        "label": "◀",
-        "w": 112,
+        "label": "⭐ My progress",
+        "w": 206,
         "h": 112,
         "visible": true
       },
       {
-        "label": "🔊",
-        "w": 112,
-        "h": 112,
-        "visible": true
-      },
-      {
-        "label": "← Back",
-        "w": 118,
-        "h": 112,
-        "visible": true
-      },
-      {
-        "label": "Next →",
-        "w": 280,
-        "h": 112,
-        "visible": true
-      },
-      {
-        "label": "2",
+        "label": "numeracyCount and compare10",
         "w": 586,
-        "h": 168,
+        "h": 190,
         "visible": true
       },
       {
-        "label": "3",
+        "label": "numeracyAdd and complete8",
         "w": 586,
-        "h": 168,
+        "h": 190,
+        "visible": true
+      },
+      {
+        "label": "literacyLetters and sounds8",
+        "w": 586,
+        "h": 190,
+        "visible": true
+      },
+      {
+        "label": "listeningLook and answer8",
+        "w": 586,
+        "h": 190,
+        "visible": true
+      },
+      {
+        "label": "cognitiveShapes8",
+        "w": 586,
+        "h": 190,
+        "visible": true
+      },
+      {
+        "label": "cognitiveMatch and sort shap",
+        "w": 586,
+        "h": 190,
         "visible": true
       }
     ],
@@ -191,14 +269,69 @@
         "size": 16
       },
       {
-        "what": "prompt",
+        "what": "title",
         "ratio": 17.55,
-        "size": 46
+        "size": 40
       },
       {
-        "what": "feedback",
-        "ratio": 7.03,
-        "size": 22
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
+      },
+      {
+        "what": "skill",
+        "ratio": 8.3,
+        "size": 14
+      },
+      {
+        "what": "name",
+        "ratio": 17.85,
+        "size": 26
       }
     ]
   }
