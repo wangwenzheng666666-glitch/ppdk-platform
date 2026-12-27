@@ -36,15 +36,15 @@ class LiteracyLesson(Lesson):
     # question_id, prompt, visual, answer, choices
     _ITEMS = (
         (
-            "l-1", "Which letter does “Ball” start with?",
+            "l-1", "Which letter does the word “Ball” start with?",
             "\u26BD", "B", _letters("B", "D"),
         ),
         (
-            "l-2", "Which letter does “Cat” start with?",
+            "l-2", "Which letter does the word “Cat” start with?",
             "\U0001F431", "C", _letters("C", "T"),
         ),
         (
-            "l-3", "Which one starts with B?",
+            "l-3", "Which picture starts with the letter B?",
             None, "Ball",
             _pictures(
                 ("Ball", "Ball", "\u26BD"),
@@ -53,7 +53,7 @@ class LiteracyLesson(Lesson):
             ),
         ),
         (
-            "l-4", "Which one starts with S?",
+            "l-4", "Which picture starts with the letter S?",
             None, "Sun",
             _pictures(
                 ("Sun", "Sun", "\u2600"),
@@ -62,11 +62,11 @@ class LiteracyLesson(Lesson):
             ),
         ),
         (
-            "l-5", "Which letter does “Sun” start with?",
+            "l-5", "Which letter does the word “Sun” start with?",
             "\u2600", "S", _letters("S", "N"),
         ),
         (
-            "l-6", "Which one starts with M?",
+            "l-6", "Which picture starts with the letter M?",
             None, "Moon",
             _pictures(
                 ("Moon", "Moon", "\U0001F319"),
@@ -75,11 +75,11 @@ class LiteracyLesson(Lesson):
             ),
         ),
         (
-            "l-7", "Which letter does “Dog” start with?",
+            "l-7", "Which letter does the word “Dog” start with?",
             "\U0001F436", "D", _letters("D", "G"),
         ),
         (
-            "l-8", "Which one starts with T?",
+            "l-8", "Which picture starts with the letter T?",
             None, "Tree",
             _pictures(
                 ("Tree", "Tree", "\U0001F333"),

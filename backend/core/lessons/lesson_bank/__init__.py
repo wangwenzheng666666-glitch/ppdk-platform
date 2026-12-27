@@ -47,20 +47,20 @@ class BankLesson(Lesson):
     _ITEMS = (
         # ---- counting: how many ---------------------------------------
         (
-            "b-1", "counting", "How many cups in the picture?",
+            "b-1", "counting", "How many cups can you see in the picture?",
             "\u2615" * 5, "5", _numbers(4, 5),
         ),
         (
-            "b-2", "counting", "How many chairs in the picture?",
+            "b-2", "counting", "How many chairs can you see in the picture?",
             "\U0001FA91" * 6, "6", _numbers(5, 6),
         ),
         (
-            "b-3", "counting", "How many keys in the picture?",
+            "b-3", "counting", "How many keys can you see in the picture?",
             "\U0001F511" * 7, "7", _numbers(6, 7),
         ),
         # ---- comparing: more and fewer --------------------------------
         (
-            "b-4", "comparing", "Which group has more?",
+            "b-4", "comparing", "Which group has more? Tap the group below.",
             "\U0001F34E" * 3 + GAP + "\U0001F34C" * 2,
             "Apples",
             _pictures(
@@ -69,7 +69,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-5", "comparing", "Which group has more?",
+            "b-5", "comparing", "Which group has more? Tap the group below.",
             "\u2B50" * 4 + GAP + "\U0001F319" * 2,
             "Stars",
             _pictures(
@@ -78,7 +78,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-6", "comparing", "Which group has fewer?",
+            "b-6", "comparing", "Which group has fewer? Tap the group below.",
             "\U0001F41F" * 3 + GAP + "\U0001F986",
             "Ducks",
             _pictures(
@@ -87,7 +87,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-7", "comparing", "Which group has fewer?",
+            "b-7", "comparing", "Which group has fewer? Tap the group below.",
             "\U0001F697" * 2 + GAP + "\U0001F68C" * 3,
             "Cars",
             _pictures(
@@ -97,7 +97,7 @@ class BankLesson(Lesson):
         ),
         # ---- sorting: the odd one out ---------------------------------
         (
-            "b-8", "sorting", "Which one is different?",
+            "b-8", "sorting", "Which one is different from the others?",
             "\U0001F431\U0001F436\U0001F42D\U0001F34E",
             "Apple",
             _pictures(
@@ -107,7 +107,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-9", "sorting", "Which one is different?",
+            "b-9", "sorting", "Which one is different from the others?",
             "\u25CF \u25CF \u25CF \u25A0",
             "Square",
             _pictures(
@@ -117,7 +117,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-10", "sorting", "Which one is different?",
+            "b-10", "sorting", "Which one is different from the others?",
             "\U0001F34E\U0001F34E\U0001F34C\U0001F34E",
             "Banana",
             _pictures(
@@ -128,7 +128,7 @@ class BankLesson(Lesson):
         ),
         # ---- categories: what kind of thing is it ---------------------
         (
-            "b-11", "categories", "Which one is an animal?",
+            "b-11", "categories", "Which one of these is an animal?",
             None, "Dog",
             _pictures(
                 ("Dog", "Dog", "\U0001F436"),
@@ -137,7 +137,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-12", "categories", "Which one is food?",
+            "b-12", "categories", "Which one of these is food?",
             None, "Bread",
             _pictures(
                 ("Bread", "Bread", "\U0001F35E"),
@@ -146,7 +146,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-13", "categories", "Which one is a vehicle?",
+            "b-13", "categories", "Which one of these is a vehicle?",
             None, "Bus",
             _pictures(
                 ("Bus", "Bus", "\U0001F68C"),
@@ -156,7 +156,7 @@ class BankLesson(Lesson):
         ),
         # ---- function: what is it used for ----------------------------
         (
-            "b-14", "function", "What do we use to eat?",
+            "b-14", "function", "What do we use to eat our food?",
             None, "Fork",
             _pictures(
                 ("Fork", "Fork", "\U0001F374"),
@@ -165,7 +165,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-15", "function", "What do we use to wash?",
+            "b-15", "function", "What do we use to wash our hands?",
             None, "Soap",
             _pictures(
                 ("Soap", "Soap", "\U0001F9FC"),
@@ -174,7 +174,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-16", "function", "What do we use to write?",
+            "b-16", "function", "What do we use to write on paper?",
             None, "Pencil",
             _pictures(
                 ("Pencil", "Pencil", "\u270F"),
@@ -203,15 +203,15 @@ class BankLesson(Lesson):
         ),
         # ---- shape properties -----------------------------------------
         (
-            "b-19", "shapes", "How many sides in the picture?",
+            "b-19", "shapes", "How many sides does this shape have?",
             "\u25B2", "3", _numbers(3, 4),
         ),
         (
-            "b-20", "shapes", "How many sides in the picture?",
+            "b-20", "shapes", "How many sides does this shape have?",
             "\u25A0", "4", _numbers(3, 4),
         ),
         (
-            "b-21", "shapes", "Which shape has 3 sides?",
+            "b-21", "shapes", "Which shape has three sides?",
             None, "Triangle",
             _pictures(
                 ("Triangle", "Triangle", "\u25B2"),
@@ -221,7 +221,7 @@ class BankLesson(Lesson):
         ),
         # ---- matching and size ----------------------------------------
         (
-            "b-22", "shapes", "Find the same shape",
+            "b-22", "shapes", "Which shape is the same as the one above?",
             "\u25CF", "Circle",
             _pictures(
                 ("Circle", "Circle", "\u25CF"),
@@ -230,7 +230,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-23", "comparing", "Which one is bigger?",
+            "b-23", "comparing", "Which one is bigger than the others?",
             None, "Elephant",
             _pictures(
                 ("Elephant", "Elephant", "\U0001F418"),
@@ -239,7 +239,7 @@ class BankLesson(Lesson):
             ),
         ),
         (
-            "b-24", "comparing", "Which one is taller?",
+            "b-24", "comparing", "Which one is taller than the others?",
             None, "Tree",
             _pictures(
                 ("Tree", "Tree", "\U0001F333"),
@@ -304,8 +304,8 @@ class BankLesson(Lesson):
     def catalogue(self) -> list[dict]:
         """Every question, for the teacher's picker.
 
-        The picture is included: a teacher choosing between "How many cups in the picture?" and
-        "Which group has more?" should see what the child will see, and should be
+        The picture is included: a teacher choosing between "How many cups can you see in the picture?" and
+        "Which group has more? Tap the group below." should see what the child will see, and should be
         able to tell the questions apart by shape as well as by wording.
         """
         return [

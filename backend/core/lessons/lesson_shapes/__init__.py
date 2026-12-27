@@ -1,6 +1,6 @@
 """Shapes: recognise them by name, by side count and by property.
 
-The activity used to ask "Find the circle" eight times with a different target.
+The activity used to ask "Which shape is a circle? Tap it below." eight times with a different target.
 Now half of it asks about a property instead — how many sides, which one is
 round, which has no corners — which is what the shape names are for.
 """
@@ -39,14 +39,14 @@ class ShapesLesson(Lesson):
 
     # question_id, prompt, picture shown, answer, choices
     _ITEMS = (
-        ("s-1", "Find the circle", None, "circle", _shapes("circle", "square", "triangle")),
-        ("s-2", "Find the square", None, "square", _shapes("square", "circle", "triangle")),
-        ("s-3", "How many sides in the picture?", TRIANGLE, "3", _numbers(3, 4)),
-        ("s-4", "Find the triangle", None, "triangle", _shapes("triangle", "circle", "square")),
-        ("s-5", "How many sides in the picture?", SQUARE, "4", _numbers(3, 4)),
-        ("s-6", "Which shape is round?", None, "circle", _shapes("circle", "square", "triangle")),
-        ("s-7", "Which shape has no corners?", None, "circle", _shapes("circle", "square", "triangle")),
-        ("s-8", "Which shape is like a roof?", None, "triangle", _shapes("triangle", "circle", "square")),
+        ("s-1", "Which shape is a circle? Tap it below.", None, "circle", _shapes("circle", "square", "triangle")),
+        ("s-2", "Which shape is a square? Tap it below.", None, "square", _shapes("square", "circle", "triangle")),
+        ("s-3", "How many sides does this shape have?", TRIANGLE, "3", _numbers(3, 4)),
+        ("s-4", "Which shape is a triangle? Tap it below.", None, "triangle", _shapes("triangle", "circle", "square")),
+        ("s-5", "How many sides does this shape have?", SQUARE, "4", _numbers(3, 4)),
+        ("s-6", "Which shape is round like a ball?", None, "circle", _shapes("circle", "square", "triangle")),
+        ("s-7", "Which shape has no corners at all?", None, "circle", _shapes("circle", "square", "triangle")),
+        ("s-8", "Which shape looks like a roof?", None, "triangle", _shapes("triangle", "circle", "square")),
     )
 
     def __init__(self) -> None:

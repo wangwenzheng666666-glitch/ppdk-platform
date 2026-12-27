@@ -40,12 +40,12 @@ class CountingLesson(Lesson):
 
     # item_id, prompt, visual, answer, choices
     _ITEMS = (
-        ("c-1", "How many apples in the picture?", "\U0001F34E" * 2, "2", _numbers(2, 3)),
-        ("c-2", "How many stars in the picture?", "\u2B50" * 3, "3", _numbers(1, 3)),
-        ("c-3", "How many ducks in the picture?", "\U0001F986", "1", _numbers(1, 2)),
+        ("c-1", "How many apples can you see in the picture?", "\U0001F34E" * 2, "2", _numbers(2, 3)),
+        ("c-2", "How many stars can you see in the picture?", "\u2B50" * 3, "3", _numbers(1, 3)),
+        ("c-3", "How many ducks can you see in the picture?", "\U0001F986", "1", _numbers(1, 2)),
         (
             "c-4",
-            "Which group has more?",
+            "Which group has more? Tap the group below.",
             "\U0001F34E" * 3 + GAP + "\U0001F34C" * 2,
             "Apples",
             _groups(
@@ -53,10 +53,10 @@ class CountingLesson(Lesson):
                 ("Bananas", "Bananas", "\U0001F34C"),
             ),
         ),
-        ("c-5", "How many balloons in the picture?", "\U0001F388" * 4, "4", _numbers(3, 4)),
+        ("c-5", "How many balloons can you see in the picture?", "\U0001F388" * 4, "4", _numbers(3, 4)),
         (
             "c-6",
-            "Which group has fewer?",
+            "Which group has fewer? Tap the group below.",
             "\U0001F41F" * 3 + GAP + "\U0001F986",
             "Ducks",
             _groups(
@@ -64,11 +64,11 @@ class CountingLesson(Lesson):
                 ("Fish", "Fish", "\U0001F41F"),
             ),
         ),
-        ("c-7", "How many cakes in the picture?", "\U0001F370" * 2, "2", _numbers(2, 4)),
-        ("c-8", "How many flowers in the picture?", "\U0001F338" * 5, "5", _numbers(4, 5)),
+        ("c-7", "How many cakes can you see in the picture?", "\U0001F370" * 2, "2", _numbers(2, 4)),
+        ("c-8", "How many flowers can you see in the picture?", "\U0001F338" * 5, "5", _numbers(4, 5)),
         (
             "c-9",
-            "Which group has more?",
+            "Which group has more? Tap the group below.",
             "\u2B50" * 4 + GAP + "\U0001F319" * 2,
             "Stars",
             _groups(
@@ -76,7 +76,7 @@ class CountingLesson(Lesson):
                 ("Moons", "Moons", "\U0001F319"),
             ),
         ),
-        ("c-10", "How many cars in the picture?", "\U0001F697" * 3, "3", _numbers(3, 5)),
+        ("c-10", "How many cars can you see in the picture?", "\U0001F697" * 3, "3", _numbers(3, 5)),
     )
 
     def __init__(self) -> None:

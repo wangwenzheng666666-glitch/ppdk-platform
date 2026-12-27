@@ -1,6 +1,6 @@
 """Listening and looking: answer a question about a picture.
 
-Every item used to ask "What is in the picture?" and differ only by the object.
+Every item used to ask "What can you see in the picture?" and differ only by the object.
 The pictures stay, the questions vary: name the thing, say where it lives, say
 what we do with it, or find the one that matches.
 """
@@ -31,7 +31,7 @@ class PictureLesson(Lesson):
     # question_id, prompt, picture shown, answer, choices
     _ITEMS = (
         (
-            "p-1", "What is in the picture?",
+            "p-1", "What can you see in the picture?",
             "\U0001F34E", "Apple",
             _pictures(
                 ("Apple", "Apple", "\U0001F34E"),
@@ -40,7 +40,7 @@ class PictureLesson(Lesson):
             ),
         ),
         (
-            "p-2", "What is in the picture?",
+            "p-2", "What can you see in the picture?",
             "\U0001F436", "Dog",
             _pictures(
                 ("Dog", "Dog", "\U0001F436"),
@@ -49,7 +49,7 @@ class PictureLesson(Lesson):
             ),
         ),
         (
-            "p-3", "Where does it live?",
+            "p-3", "Where does this animal live?",
             "\U0001F41F", "Water",
             _pictures(
                 ("Water", "Water", "\U0001F30A"),
@@ -58,7 +58,7 @@ class PictureLesson(Lesson):
             ),
         ),
         (
-            "p-4", "Where does it live?",
+            "p-4", "Where does this animal live?",
             "\U0001F426", "Tree",
             _pictures(
                 ("Tree", "Tree", "\U0001F333"),
@@ -67,7 +67,7 @@ class PictureLesson(Lesson):
             ),
         ),
         (
-            "p-5", "What do we do with it?",
+            "p-5", "What do we do with this one?",
             "\U0001F34E", "Eat it",
             _pictures(
                 ("Eat it", "Eat it", "\U0001F374"),
@@ -76,7 +76,7 @@ class PictureLesson(Lesson):
             ),
         ),
         (
-            "p-6", "What do we do with it?",
+            "p-6", "What do we do with this one?",
             "\U0001F455", "Wear it",
             _pictures(
                 ("Wear it", "Wear it", "\U0001F455"),
@@ -85,7 +85,7 @@ class PictureLesson(Lesson):
             ),
         ),
         (
-            "p-7", "What is in the picture?",
+            "p-7", "What can you see in the picture?",
             "\U0001F68C", "Bus",
             _pictures(
                 ("Bus", "Bus", "\U0001F68C"),
@@ -94,7 +94,7 @@ class PictureLesson(Lesson):
             ),
         ),
         (
-            "p-8", "Which one is the same?",
+            "p-8", "Which picture is the same as the one above?",
             "\U0001F431", "Cat",
             _pictures(
                 ("Cat", "Cat", "\U0001F431"),

@@ -40,21 +40,21 @@ class ShapeMatchLesson(Lesson):
 
     # question_id, prompt, picture shown, answer, choices
     _ITEMS = (
-        ("m-1", "Find the same shape", CIRCLE, "circle",
+        ("m-1", "Which shape is the same as the one above?", CIRCLE, "circle",
          _shapes("circle", "square", "triangle")),
-        ("m-2", "Find the same shape", SQUARE, "square",
+        ("m-2", "Which shape is the same as the one above?", SQUARE, "square",
          _shapes("square", "circle", "triangle")),
-        ("m-3", "Which one is different?", _set("circle", "circle", "square"), "square",
+        ("m-3", "Which shape is different from the others?", _set("circle", "circle", "square"), "square",
          _shapes("square", "circle", "triangle")),
-        ("m-4", "Find the same shape", TRIANGLE, "triangle",
+        ("m-4", "Which shape is the same as the one above?", TRIANGLE, "triangle",
          _shapes("triangle", "circle", "square")),
-        ("m-5", "Which one is different?", _set("square", "square", "triangle"), "triangle",
+        ("m-5", "Which shape is different from the others?", _set("square", "square", "triangle"), "triangle",
          _shapes("triangle", "square", "circle")),
-        ("m-6", "Find the same shape", CIRCLE, "circle",
+        ("m-6", "Which shape is the same as the one above?", CIRCLE, "circle",
          _shapes("circle", "triangle", "square")),
-        ("m-7", "Which one is different?", _set("triangle", "triangle", "circle"), "circle",
+        ("m-7", "Which shape is different from the others?", _set("triangle", "triangle", "circle"), "circle",
          _shapes("circle", "triangle", "square")),
-        ("m-8", "Which one is different?", _set("circle", "square", "square"), "circle",
+        ("m-8", "Which shape is different from the others?", _set("circle", "square", "square"), "circle",
          _shapes("circle", "square", "triangle")),
     )
 
