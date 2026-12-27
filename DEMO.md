@@ -56,7 +56,7 @@ endpoint the dashboard uses, so accounts and the running server survive.
 1. tap the **cat** avatar ("Adi") — child signs in with one tap, no typing.
    Point out the padlock **Teacher** button in the top-left corner: that is the
    only way in for staff.
-2. Tap **Count the apples**. The question is **spoken aloud** as it appears.
+2. Tap **Count and compare**. The question is **spoken aloud** as it appears.
 3. Press 🔊 to hear it again.
 4. Point at the answer buttons.
 5. Tap the **wrong** answer → show the gentle hint.
@@ -67,7 +67,7 @@ endpoint the dashboard uses, so accounts and the running server survive.
 > "The child signs in by tapping a picture, because our learners cannot type.
 > The teacher entry sits in the corner and needs a password. One question per
 > screen, no clutter — and the question is spoken, because these are listening
-> tasks for children who cannot read it. The answer buttons are 160 pixels tall
+> tasks for children who cannot read it. The answer buttons are 168 pixels tall
 > — the adult guideline is 44 to 48 — and every colour pair is checked against
 > WCAG, so body text reaches AAA contrast. A wrong answer gets a gentle hint,
 > never a red cross, and the child is allowed exactly one retry."

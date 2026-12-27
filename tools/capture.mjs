@@ -104,7 +104,7 @@ async function main() {
   await shot(ws, '02-child-home')
 
   // 3. activity screen
-  console.log('open lesson:', await clickByText(ws, 'Count the apples'))
+  console.log('open lesson:', await clickByText(ws, 'Count and compare'))
   await sleep(1800)
   await shot(ws, '03-activity')
 

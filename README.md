@@ -148,8 +148,8 @@ the assignment row keeps a `revoked_at` stamp rather than being deleted, so
 |---|---|
 | ![wrong answer](evidence/04-feedback-wrong.png) | ![evidence panel](evidence/06-evidence-panel.png) |
 
-The second image is the live evidence panel: **16.0 ms p95** tap-to-paint against
-the 100 ms budget, with 100 % of samples inside it.
+The second image is the live evidence panel: **1.2 ms p95** tap-to-paint across
+44 samples, against the 100 ms budget, with 100 % of samples inside it.
 
 ### Offline behaviour, captured with a real network outage
 
@@ -431,7 +431,7 @@ for the network**; correctness arrives afterwards.
 
 | Evidence | Where |
 |---|---|
-| Measured **tap → painted: 16.0 ms p95** against a 100 ms budget, 100 % of samples inside it | on-screen evidence panel, `evidence/06-evidence-panel.png` |
+| Measured **tap → painted: 1.2 ms p95** across 44 samples, 100 % inside a 100 ms budget | on-screen evidence panel, `evidence/06-evidence-panel.png` |
 | Audio is **synthesised** on a pre-built audio graph: 0.1–0.2 ms to schedule, no fetch, no decode | `src/audio/audioEngine.ts` |
 | The acknowledgement is painted before the request is even awaited | `src/pages/LessonRunnerPage.tsx` |
 | Audio can never block the UI: `resume()` is raced against a 250 ms timeout | `src/audio/audioEngine.ts` |

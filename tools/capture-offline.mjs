@@ -13,7 +13,7 @@ const CDP = process.env.CDP ?? 'http://127.0.0.1:9222'
 const APP = process.env.APP ?? 'http://127.0.0.1:5173/'
 const OUT = process.env.OUT ?? 'evidence'
 const CHILD = process.env.CHILD ?? 'Mei Ling'
-const LESSON = process.env.LESSON ?? 'Find the shape'
+const LESSON = process.env.LESSON ?? 'Shapes'
 
 mkdirSync(OUT, { recursive: true })
 
