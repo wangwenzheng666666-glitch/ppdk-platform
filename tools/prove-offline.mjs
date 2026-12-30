@@ -68,7 +68,7 @@ async function serverSays(childName) {
 
 async function main() {
   const targets = await (await fetch(`${CDP}/json`)).json()
-  const page = targets.find((t) => t.type === 'page')
+  const page = targets.find((t) => t.type === 'page' && t.url.startsWith(APP)) ?? targets.find((t) => t.type === 'page')
   if (!page) throw new Error('no page target')
 
   const ws = new WebSocket(page.webSocketDebuggerUrl)
@@ -105,7 +105,7 @@ async function main() {
   // Open the activity FIRST, while the network is up: the current question must
   // be loaded and the next one prefetched, otherwise there is nothing to answer
   // offline. This ordering is part of the design, not a shortcut.
-  console.log('open activity (online):', await clickByText(ws, 'What is in the picture?'))
+  console.log('open activity (online):', await clickByText(ws, 'Look and answer'))
   await sleep(2500)
   const loadedOffline = await evaluate(
     ws,

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ApiClient } from './api/client'
 import { audio } from './audio/audioEngine'
 import { OfflineBadge } from './components/OfflineBadge'
 import { PerfPanel } from './components/PerfPanel'
@@ -9,6 +8,7 @@ import { LessonRunnerPage } from './pages/LessonRunnerPage'
 import { LoginPage } from './pages/LoginPage'
 import { TeacherDashboardPage } from './pages/TeacherDashboardPage'
 import { loadSession, saveSession, type Session } from './state/session'
+import { clientFromStoredSession } from './state/bootstrap'
 import { useOnline } from './state/useOnline'
 
 type Route =
@@ -18,8 +18,12 @@ type Route =
   | { name: 'teacher' }
 
 export default function App() {
-  const client = useMemo(() => new ApiClient(), [])
   const [session, setSession] = useState<Session | null>(() => loadSession())
+  // The client must already carry the stored token when it is created. A
+  // child's effect runs before its parent's, so a reload would fire the first
+  // request without a token, receive 401, and clear the very session it was
+  // trying to restore - every refresh signed the user out.
+  const client = useMemo(clientFromStoredSession, [])
   const [route, setRoute] = useState<Route>({ name: 'home' })
   const [audioReady, setAudioReady] = useState(false)
 
