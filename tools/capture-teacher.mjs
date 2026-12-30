@@ -59,7 +59,7 @@ async function clickByText(ws, needle) {
 
 async function main() {
   const targets = await (await fetch(`${CDP}/json`)).json()
-  const page = targets.find((t) => t.type === 'page')
+  const page = targets.find((t) => t.type === 'page' && t.url.startsWith(APP)) ?? targets.find((t) => t.type === 'page')
   if (!page) throw new Error('no page target')
 
   const ws = new WebSocket(page.webSocketDebuggerUrl)
